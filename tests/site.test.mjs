@@ -106,7 +106,7 @@ test("only About preloads the exact responsive hero candidate the browser will u
     const imagePreloads = [...html.matchAll(/<link\b[^>]*>/g)]
       .map(([tag]) => attributes(tag))
       .filter(link => link.rel === "preload" && link.as === "image");
-    const heroPreloads = imagePreloads.filter(link => `${link.imagesrcset ?? ""} ${link.href ?? ""}`.includes("grant-cozy-studio-v2"));
+    const heroPreloads = imagePreloads.filter(link => `${link.imagesrcset ?? ""} ${link.href ?? ""}`.includes("/studio/room-"));
     if (path !== "/") {
       assert.equal(heroPreloads.length, 0, `${path} does not fetch the unused home illustration`);
       continue;
@@ -131,8 +131,8 @@ test("production includes every required local image, font and license", async (
     "favicon.svg", "og.png", "robots.txt", "sitemap.xml", ".nojekyll",
     "projects/autonomous-racing.webp", "projects/l2r-training-diversity.png", "projects/course-review.webp", "projects/study-planner.webp", "projects/rumour-simulation.webp",
     "projects/nz-electricity-forecast.png", "projects/folio.png", "projects/explainlab-landscape.jpg",
-    "studio/grant-cozy-studio-v2.png",
-    ...[480, 768, 1200, 1448].map(width => `studio/grant-cozy-studio-v2-${width}.webp`),
+    "studio/coupe.webp",
+    ...["day", "gold", "blue"].flatMap(light => [768, 1200, 1672].map(width => `studio/room-${light}-${width}.webp`)),
     "fonts/Onest-variable.ttf", "fonts/OFL.txt",
     "fonts/bricolage/BricolageGrotesque-variable.ttf", "fonts/bricolage/OFL.txt",
   ]) await access(new URL(`../dist/${asset}`, import.meta.url));

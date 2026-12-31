@@ -7,6 +7,7 @@ import { useLanguage } from "./i18n";
 import { LanguageSwitch } from "./components/LanguageSwitch";
 import "./components/cozy-studio.css";
 import "./components/bilingual.css";
+import "./components/workshop.css";
 
 export type PageName = "home" | "experience" | "projects" | "contact";
 
@@ -21,7 +22,7 @@ function Header({ page }: { page: PageName }) {
   const { t, href } = useLanguage();
   const activePage = page === "experience" ? "home" : page;
   const labels = { home: "关于我", projects: "项目", contact: "联系" };
-  return <header className="site-header">
+  return <header className="site-header" data-page={page}>
     <a className="brand" href={href("/")} aria-label={t("Grant, About", "Grant，关于我")}><span translate="no">Grant</span></a>
     <nav className="site-nav" id="site-navigation" aria-label={t("Primary navigation", "主导航")}>
       {navigation.map(item => <a key={item.page} href={href(item.href)} aria-current={activePage === item.page ? "page" : undefined}><span>{t(item.label, labels[item.page])}</span></a>)}
@@ -86,7 +87,7 @@ function App({ page }: { page: PageName }) {
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
     for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) document.querySelector(selector)?.setAttribute("content", title);
     for (const selector of ['meta[property="og:description"]', 'meta[name="twitter:description"]']) document.querySelector(selector)?.setAttribute("content", description);
-    const imageDescription = t("Grant. Game AI Product Management. Grant at his desk in an illustrated Auckland studio.", "封面写着 Grant 和 Game AI Product Management（游戏 AI 产品管理），配图是 Grant 坐在奥克兰工作室的书桌前。");
+    const imageDescription = t("Grant. Game AI Product Management. Grant at his desk with a miniature racetrack in a sunlit studio.", "封面写着 Grant 和 Game AI Product Management（游戏 AI 产品管理），阳光洒进工作室，Grant 坐在书桌前，脚边是一条微型赛道。");
     for (const selector of ['meta[property="og:image:alt"]', 'meta[name="twitter:image:alt"]']) document.querySelector(selector)?.setAttribute("content", imageDescription);
     document.querySelector('meta[property="og:locale"]')?.setAttribute("content", language === "zh" ? "zh_CN" : "en_NZ");
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", meta.url);

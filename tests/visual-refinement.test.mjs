@@ -82,7 +82,7 @@ test("About introduces Grant and owns personal background without turning into a
   assert.ok(hero);
   const heroImages = [...hero.markup.matchAll(/<img\b[^>]*>/g)].map(([tag]) => attributes(tag));
   assert.equal(heroImages.length, 1);
-  assert.equal(heroImages[0].src, "/studio/grant-cozy-studio-v2.png");
+  assert.equal(heroImages[0].src, "/studio/room-day-1672.webp");
   const contextualImages = images.filter(image => image.src !== heroImages[0].src);
   assert.equal(contextualImages.length, 0, "the personal reading area does not repeat the hero with another decorative image");
   for (const project of projects) {

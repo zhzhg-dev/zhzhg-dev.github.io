@@ -51,7 +51,6 @@
 .studio-intro__link:hover { text-decoration: underline; text-underline-offset: 5px; }
 .studio-site .studio-scene { width: min(68vw, calc((100svh - 180px) * 1.333333), 1050px); top: 46%; right: 1%; transform: translateY(-50%); aspect-ratio: 4 / 3; }
 .studio-site .studio-scene__art { transition: filter .6s ease; }
-.studio-site .studio-hero--golden .studio-scene__art { filter: sepia(.17) saturate(1.08) brightness(1.015); }
 .studio-site .studio-hotspot--build { left: 60%; top: 40%; }
 .studio-site .studio-hotspot--think { left: 19%; top: 28%; }
 .studio-site .studio-hotspot--home { left: 80%; top: 22%; }

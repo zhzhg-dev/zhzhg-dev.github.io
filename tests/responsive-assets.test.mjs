@@ -5,7 +5,7 @@ import test from "node:test";
 import { attributes, elements, loadSource, renderAt, repository } from "./support/source-harness.mjs";
 
 const { default: App } = loadSource(resolve(repository, "src/App.tsx"));
-const widths = [480, 768, 1200, 1448];
+const widths = [768, 1200, 1672];
 const fonts = ["fonts/Onest-latin-variable.woff2", "fonts/bricolage/BricolageGrotesque-latin-variable.woff2"];
 
 function file(directory, path) { return readFileSync(resolve(repository, directory, path)); }
@@ -33,41 +33,53 @@ function webpDimensions(asset) {
   assert.fail("WebP has no valid dimension-bearing image chunk");
 }
 
-test("only About serves a responsive, high-priority WebP hero with one meaningful PNG fallback", () => {
+test("only About serves a responsive, high-priority daylight hero with one meaningful fallback", () => {
   const html = renderAt(App, { page: "home" });
   const pictures = elements(html, "picture");
   assert.equal(pictures.length, 1);
   const source = attributes(pictures[0].markup.match(/<source\b[^>]*>/)?.[0] ?? "");
   assert.equal(source.type, "image/webp");
-  assert.deepEqual(source.srcset.split(",").map(candidate => candidate.trim()), widths.map(width => `/studio/grant-cozy-studio-v2-${width}.webp ${width}w`));
+  assert.deepEqual(source.srcset.split(",").map(candidate => candidate.trim()), widths.map(width => `/studio/room-day-${width}.webp ${width}w`));
   assert.ok(source.sizes, "responsive candidates need a layout-aware sizes hint");
   assert.match(source.sizes, /max-width:\s*760px/);
   assert.match(source.sizes, /vw/);
   const image = attributes(pictures[0].markup.match(/<img\b[^>]*>/)?.[0] ?? "");
-  assert.equal(image.src, "/studio/grant-cozy-studio-v2.png");
-  assert.equal(image.width, "1448");
-  assert.equal(image.height, "1086");
+  assert.equal(image.src, "/studio/room-day-1672.webp");
+  assert.equal(image.width, "1672");
+  assert.equal(image.height, "941");
   assert.equal(image.fetchpriority, "high");
   assert.notEqual(image.loading, "lazy");
   assert.match(image.alt, /studio|workspace/i);
   for (const page of ["projects", "experience", "contact"]) {
-    assert.doesNotMatch(renderAt(App, { page }), /grant-(?:daylight|cozy)-studio|studio-scene__art/);
+    assert.doesNotMatch(renderAt(App, { page }), /grant-(?:daylight|cozy)-studio|studio-scene__art|room-(?:day|blue|gold)-|coupe\.webp/);
   }
 });
 
-test("all four responsive WebPs are real smaller images with the correct intrinsic dimensions in source and output", () => {
-  const original = file("public", "studio/grant-cozy-studio-v2.png");
+test("all three lighting plates align at every responsive width, remain distinct and ship within budget", () => {
   for (const width of widths) {
-    const path = `studio/grant-cozy-studio-v2-${width}.webp`;
-    const source = file("public", path);
-    assert.deepEqual(webpDimensions(source), [width, width * 3 / 4]);
-    const type = source.toString("ascii", 12, 16);
-    const alpha = type === "VP8X" ? Boolean(source[20] & 0x10)
-      : type === "VP8L" && Boolean(source.readUInt32LE(21) & 0x10000000);
-    assert.ok(alpha, "responsive artwork retains transparency rather than introducing an opaque image rectangle");
-    assert.ok(source.length < original.length, `${width}px variant is smaller than the PNG fallback`);
-    assert.deepEqual(file("dist", path), source, "production output contains the exact verified image");
+    const plates = [];
+    for (const light of ["day", "gold", "blue"]) {
+      const path = `studio/room-${light}-${width}.webp`;
+      const source = file("public", path);
+      assert.deepEqual(webpDimensions(source), [width, Math.round(width * 941 / 1672)]);
+      assert.ok(source.length < 250 * 1024, `${path} stays under 250 KiB`);
+      assert.ok(plates.every(other => !other.equals(source)), "each lighting state has its own artwork");
+      plates.push(source);
+      assert.deepEqual(file("dist", path), source, "production output contains the exact verified image");
+    }
   }
+});
+
+test("the movable coupe is a separately transparent and lightweight WebP", () => {
+  const path = "studio/coupe.webp";
+  const source = file("public", path);
+  assert.deepEqual(webpDimensions(source), [512, 256]);
+  const type = source.toString("ascii", 12, 16);
+  const alpha = type === "VP8X" ? Boolean(source[20] & 0x10)
+    : type === "VP8L" && Boolean(source.readUInt32LE(21) & 0x10000000);
+  assert.ok(alpha, "the car has transparency so the shaped road is visible behind it");
+  assert.ok(source.length < 64 * 1024);
+  assert.deepEqual(file("dist", path), source);
 });
 
 test("self-hosted WOFF2 fonts are real, smaller, licensed and used before the original TTF fallbacks", () => {
@@ -101,16 +113,16 @@ test("self-hosted WOFF2 fonts are real, smaller, licensed and used before the or
 });
 
 test("all public page previews share the actual 1200×630 studio artwork and descriptive metadata", () => {
-  const image = file("public", "og-grant-game-ai.png");
+  const image = file("public", "og-grant-studio-track.png");
   assert.deepEqual([...image.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
   assert.equal(image.readUInt32BE(16), 1200);
   assert.equal(image.readUInt32BE(20), 630);
-  assert.deepEqual(file("dist", "og-grant-game-ai.png"), image);
+  assert.deepEqual(file("dist", "og-grant-studio-track.png"), image);
   for (const route of ["", "projects/", "experience/", "contact/"]) {
     const html = file("dist", `${route}index.html`).toString();
     const metadata = [...html.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag));
     const value = key => metadata.find(meta => meta.property === key || meta.name === key)?.content;
-    for (const key of ["og:image", "twitter:image"]) assert.equal(value(key), "https://zhzhg-dev.github.io/og-grant-game-ai.png");
+    for (const key of ["og:image", "twitter:image"]) assert.equal(value(key), "https://zhzhg-dev.github.io/og-grant-studio-track.png");
     assert.equal(value("og:image:type"), "image/png");
     assert.equal(value("og:image:width"), "1200");
     assert.equal(value("og:image:height"), "630");

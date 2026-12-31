@@ -8,6 +8,7 @@ import { elements, loadSource, plainText, repository, treeNodes, treeText, withG
 const cache = new Map();
 const { LanguageProvider, resolveLanguage, localizedHref } = loadSource(resolve(repository, "src/i18n.tsx"), undefined, cache);
 const { WhiteboardExperiment } = loadSource(resolve(repository, "src/components/WhiteboardExperiment.tsx"), undefined, cache);
+const { TrackBoard } = loadSource(resolve(repository, "src/components/TrackBoard.tsx"), undefined, cache);
 const { default: App } = loadSource(resolve(repository, "src/App.tsx"), undefined, cache);
 const labProps = { open: false, onClose() {}, returnFocusRef: { current: null }, id: "bilingual-whiteboard" };
 
@@ -380,6 +381,24 @@ test("project cases keep their English identities while translating full evidenc
     if (slug === "learn-to-race") {
       for (const expected of ["10 次 SAC", "48 次训练", "团队成果", "0.11", "0.68", "不是完整跑完一圈的成功率", "实体车辆"]) assert.ok(chineseCase.text.includes(expected));
     }
+  }
+});
+
+test("the track experiment localizes the controls, bend slider, and illustrative result", () => {
+  for (const [initialLanguage, title, back, run, reset, slider, replay, result] of [
+    ["en", "Can it take the turn?", "Back to studio", "Run the car", "Reset", "Bend sharpness", "Run again", /Simulated corner speed: \d+ km\/h/],
+    ["zh", "能顺利过弯吗？", "返回工作室", "开始试跑", "重置", "弯道急缓", "再跑一次", /模拟过弯速度：\d+ 公里\/小时/],
+  ]) {
+    const render = phase => renderToStaticMarkup(createElement(LanguageProvider, { initialLanguage },
+      createElement(TrackBoard, { bend: 65, progress: phase === "finished" ? 1 : 0, phase })));
+    const idle = render("idle");
+    assert.equal(elements(idle, "h2")[0].text, title);
+    assert.deepEqual(elements(idle, "button").map(button => button.text), [back, run, reset]);
+    const range = idle.match(/<input\b[^>]*type="range"[^>]*>/)?.[0];
+    assert.ok(range?.includes('aria-label="' + slider + '"'));
+    const finished = render("finished");
+    assert.deepEqual(elements(finished, "button").map(button => button.text), [back, replay, reset]);
+    assert.match(elements(finished, "p").find(item => item.role === "status").text, result);
   }
 });
 

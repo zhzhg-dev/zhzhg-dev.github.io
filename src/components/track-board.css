@@ -1,0 +1,216 @@
+.track-board {
+  container-type: inline-size;
+  width: 100%;
+  color: #233121;
+}
+
+.track-board__frame {
+  position: relative;
+  padding: 2.8cqw 6.3cqw 9.4cqw;
+  border: 3cqw solid transparent;
+  border-radius: 8.8cqw;
+  background:
+    linear-gradient(115deg, #fff4dc, #fff6e6 50%, #ffe7cd) padding-box,
+    linear-gradient(160deg, #898953, #b3af71 29%, #88834f 85%, #6c6a3e) border-box;
+  box-shadow:
+    inset 0 .55cqw 1.1cqw #54351466, inset 0 -.5cqw 1.6cqw #ab663326,
+    0 .8cqw .1cqw #72623d, 0 2.7cqw 3.2cqw #6b3b2345;
+  text-align: left;
+}
+
+.track-board__frame::before {
+  position: absolute;
+  inset: -3cqw;
+  border-radius: 8.8cqw;
+  box-shadow: inset 0 .4cqw .9cqw #fef5b67a, inset 0 -.45cqw 1cqw #514928a8;
+  content: "";
+  pointer-events: none;
+}
+
+.track-board__frame h2 {
+  margin-top: 1.3cqw;
+  font-family: var(--font-display);
+  font-size: 8.14cqw;
+  font-weight: 740;
+  line-height: 1.08;
+  letter-spacing: -.03em;
+}
+
+.studio-site[data-language="zh"] .track-board .track-board__frame h2 {
+  font-size: 7.5cqw;
+  line-height: 1.2;
+}
+
+.track-board__frame p {
+  line-height: 1.32;
+  font-size: max(12px, 3.68cqw);
+  letter-spacing: -.018em;
+  margin-top: .4cqw;
+}
+
+.track-board button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.05cqw;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 1.4cqw;
+  font-size: max(14px, 4cqw);
+  font-weight: 600;
+  line-height: 1.2;
+  min-height: 44px;
+}
+
+.track-board button:focus-visible {
+  outline: 3px solid #245740;
+  outline-offset: 3px;
+}
+
+.track-board button svg {
+  width: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.track-board button.track-board__back {
+  font-size: max(13px, 3.15cqw);
+  font-weight: 500;
+  gap: .32cqw;
+  margin: min(0px, 2.6cqw - 22px) 0 min(0px, 2.6cqw - 22px) -.8cqw;
+}
+
+.track-board__back:hover, .track-board__reset:hover { text-decoration: underline; }
+
+.track-board__plot {
+  position: relative;
+  height: 31cqw;
+  margin-block: 1.8cqw 1.6cqw;
+  background: radial-gradient(circle, #83623b50 max(.8px, .16cqw), transparent max(1px, .24cqw)) center / 3.68cqw 3.68cqw;
+}
+
+.track-board__route {
+  position: absolute;
+  inset: 3.7cqw 3.5cqw;
+}
+
+.track-board__route svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #536637;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 .22cqw .15cqw #57331142);
+}
+
+.track-board__pin, .track-board__runner, .track-board__magnet {
+  position: absolute;
+  width: 3.1cqw;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: linear-gradient(#8e9b51, #727e3c);
+  box-shadow: inset 0 -.22cqw .37cqw #62400e50, 0 .23cqw .42cqw #593f2570;
+  pointer-events: none;
+}
+
+.track-board__control {
+  position: absolute;
+  width: max(48px, 10cqw);
+  transform: translateX(-50%);
+}
+
+/* A native vertical range keeps keyboard, touch and screen-reader controls.
+   Extend both ends by a thumb radius so its centre follows the drawn magnet. */
+.track-board__control input {
+  position: absolute;
+  appearance: none;
+  inset: -22px 0;
+  margin: 0;
+  width: 100%;
+  height: calc(100% + 44px);
+  writing-mode: vertical-lr;
+  direction: rtl;
+  opacity: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.track-board__control input::-webkit-slider-thumb { appearance: none; width: 100%; height: 44px; }
+.track-board__control input::-moz-range-thumb { border: none; width: 100%; height: 44px; }
+.track-board__control input:active { cursor: grabbing; }
+
+.track-board__magnet {
+  left: 50%;
+  width: 5.85cqw;
+  transform: translate(-50%, 50%);
+  background: radial-gradient(circle at 40% 24%, #ffad45, #ff8416 55%, #ce5613);
+  box-shadow: inset 0 -.5cqw .7cqw #b8491c68, 0 .45cqw 0 #bd5217, 0 .82cqw .8cqw #80401766;
+}
+
+.track-board__magnet::before {
+  content: "";
+  position: absolute;
+  inset: -1.35cqw;
+  border: max(1px, .28cqw) dashed #805e26;
+  border-radius: 50%;
+}
+
+.track-board__control input:focus-visible + .track-board__magnet::before { border: 3px solid #265843; }
+.track-board__control input:hover + .track-board__magnet { filter: brightness(1.08); }
+.track-board__control input:disabled + .track-board__magnet { visibility: hidden; }
+.track-board__control input:disabled { cursor: default; }
+.track-board__runner { background: #eb660d; width: 4cqw; outline: .45cqw solid #fff6e6; }
+
+.track-board__actions { display: flex; align-items: center; gap: 5cqw; }
+.track-board button.track-board__start {
+  border-radius: 3.2cqw;
+  background: #293e21;
+  color: #fffaf2;
+  width: 42cqw;
+  height: 9cqw;
+  box-shadow: 0 .4cqw .4cqw #7f482344, inset 0 -.33cqw .26cqw #11200b70;
+}
+
+.track-board .track-board__start svg { width: .95em; fill: currentColor; stroke: none; }
+.track-board .track-board__start[aria-disabled="true"] { background: #526345; cursor: progress; }
+.track-board .track-board__start:hover:not([aria-disabled="true"]) { background: #455933; }
+.track-board .track-board__start:active:not([aria-disabled="true"]) { transform: translateY(1px); }
+
+.track-board__marker {
+  position: absolute;
+  width: 38cqw;
+  height: 1.55cqw;
+  background: linear-gradient(#ecb978, #d18c48 60%, #9d5d2c);
+  border-radius: .45cqw;
+  bottom: -.22cqw;
+  right: 7cqw;
+  transform: rotate(-1deg);
+  box-shadow: 0 .5cqw .8cqw #59290850;
+}
+
+.track-board__marker::before {
+  position: absolute;
+  content: "";
+  bottom: 86%;
+  left: 13%;
+  width: 69%;
+  height: 2.8cqw;
+  border-radius: 1cqw;
+  background:
+    linear-gradient(#fff1 0%, #fffb 18%, transparent 45%, #6c2e0466),
+    linear-gradient(90deg, #ff901b 30%, #c9600c 31%, #fff9e8 32% 88%, #fc7706 89%);
+  box-shadow: 0 .25cqw .55cqw #653a1599;
+}
+
+@container (max-width: 360px) {
+  .track-board__frame { padding-inline: 5cqw; }
+  .track-board__frame p { letter-spacing: -.025em; }
+}

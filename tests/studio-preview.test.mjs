@@ -1,44 +1,10 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import ts from "typescript";
-
-const repository = fileURLToPath(new URL("../", import.meta.url));
-
-// Load the actual source in memory. CSS is exercised by Vite and browser QA,
-// not by this isolated SSR/state harness.
-function loadSource(filename, hooks, cache = new Map()) {
-  if (cache.has(filename)) return cache.get(filename).exports;
-  const module = { exports: {} };
-  cache.set(filename, module);
-  const requireNode = createRequire(filename);
-  const requireSource = (specifier) => {
-    if (specifier === "react" && hooks) return { ...requireNode(specifier), ...hooks };
-    if (specifier.endsWith(".css")) return {};
-    if (specifier.startsWith(".")) {
-      const base = resolve(dirname(filename), specifier);
-      const found = [base, `${base}.tsx`, `${base}.ts`].find(existsSync);
-      if (found) return loadSource(found, hooks, cache);
-    }
-    return requireNode(specifier);
-  };
-  const { outputText } = ts.transpileModule(readFileSync(filename, "utf8"), {
-    fileName: filename,
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2022,
-      jsx: ts.JsxEmit.ReactJSX,
-      esModuleInterop: true,
-    },
-  });
-  new Function("require", "module", "exports", outputText)(requireSource, module, module.exports);
-  return module.exports;
-}
+import { componentHarness, elements, loadSource, plainText, repository, treeNodes as nodes, treeText as textOf, withGlobals } from "./support/source-harness.mjs";
 
 const { default: App } = loadSource(resolve(repository, "src/App.tsx"));
 const { StudioHome } = loadSource(resolve(repository, "src/components/StudioHome.tsx"));
@@ -62,44 +28,8 @@ function renderPage(page, address) {
   return browserAt(address, () => renderToStaticMarkup(createElement(App, { page })));
 }
 
-function plainText(value) {
-  return value.replace(/<[^>]+>/g, " ").replace(/&#x27;|&#39;/g, "'")
-    .replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
-}
-
-function nodes(node) {
-  if (Array.isArray(node)) return node.flatMap(nodes);
-  if (!node || typeof node !== "object" || !node.props) return [];
-  return [node, ...nodes(node.props.children)];
-}
-
-function textOf(node) {
-  if (Array.isArray(node)) return node.map(textOf).join(" ").replace(/\s+/g, " ").trim();
-  if (typeof node === "string" || typeof node === "number") return String(node);
-  return node?.props ? textOf(node.props.children) : "";
-}
-
 function studioHarness() {
-  const slots = [];
-  let cursor = 0;
-  const hooks = {
-    useContext(context) { return context._currentValue; },
-    useId() { return `studio-test-${cursor++}`; },
-    useState(initial) {
-      const index = cursor++;
-      if (!slots[index]) slots[index] = { value: typeof initial === "function" ? initial() : initial };
-      return [slots[index].value, (next) => {
-        slots[index].value = typeof next === "function" ? next(slots[index].value) : next;
-      }];
-    },
-    useRef(initial) {
-      const index = cursor++;
-      if (!slots[index]) slots[index] = { current: initial };
-      return slots[index];
-    },
-  };
-  const Component = loadSource(resolve(repository, "src/components/StudioHome.tsx"), hooks).StudioHome;
-  return () => { cursor = 0; return Component(); };
+  return componentHarness("StudioHome").render;
 }
 
 test("the studio introduction is the default About design with or without query parameters", () => {
@@ -135,7 +65,7 @@ test("all pages share the studio system while independent page responsibilities 
 
 test("the illustrated introduction preserves current personal facts and one meaningful hero image", () => {
   const html = renderToStaticMarkup(createElement(StudioHome));
-  const hero = html.match(/<section\b[^>]*id="top"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  const hero = elements(html, "section").find(item => item.id === "top")?.markup;
   assert.ok(hero, "the studio hero remains a distinct introduction above the personal display");
   const text = plainText(html);
   assert.match(text, /Grant\s*\./);
@@ -148,9 +78,9 @@ test("the illustrated introduction preserves current personal facts and one mean
   assert.doesNotMatch(text, /Incoming|Open to internship|seeking a role|looking for (?:a|an) (?:role|internship)|scheduled to start/i);
   assert.doesNotMatch(text, /David Heckhoff|Dennis Snellenberg|production-ready|award-winning/i);
   assert.equal((hero.match(/<img\b/g) || []).length, 1);
-  assert.match(hero, /src="\/studio\/grant-cozy-studio-v2\.png"/);
-  assert.match(hero, /width="1448"/);
-  assert.match(hero, /height="1086"/);
+  assert.match(hero, /src="\/studio\/room-day-1672\.webp"/);
+  assert.match(hero, /width="1672"/);
+  assert.match(hero, /height="941"/);
   assert.match(hero, /fetchPriority="high"|fetchpriority="high"/);
   assert.match(hero, /alt="[^"]*(?:workspace|studio)[^"]*"/i);
   assert.doesNotMatch(hero, /loading="lazy"/);
@@ -158,43 +88,129 @@ test("the illustrated introduction preserves current personal facts and one mean
   assert.match(html, /<aside\b[^>]*aria-label="Workspace detail"[^>]*hidden=""/);
 });
 
-test("the studio illustration is a local transparent PNG with the declared intrinsic dimensions", () => {
-  const asset = readFileSync(resolve(repository, "public/studio/grant-cozy-studio-v2.png"));
-  assert.deepEqual([...asset.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
-  assert.equal(asset.toString("ascii", 12, 16), "IHDR");
-  assert.equal(asset.readUInt32BE(16), 1448);
-  assert.equal(asset.readUInt32BE(20), 1086);
-  assert.equal(asset[25], 6, "RGBA preserves generated transparency instead of painting a rectangular background");
-  assert.ok(asset.length < 3 * 1024 * 1024, "the single illustrated scene stays under 3 MiB");
+test("entering the studio loads only its default lighting without preloading the alternate plates", () => {
+  const html = renderPage("home");
+  const images = html.match(/<(?:link|source|img)\b[^>]*>/gi).join("\n");
+  assert.match(images, /\/studio\/room-day-1672\.webp/);
+  assert.doesNotMatch(images, /\/studio\/room-(?:blue|gold)-|grant-cozy-studio-v2/);
+  const assets = ["room-day-1672.webp", "coupe.webp"];
+  const bytes = assets.reduce((sum, file) => sum + readFileSync(resolve(repository, "public/studio", file)).length, 0);
+  assert.ok(bytes < 300 * 1024, "the largest daylight scene and the interactive coupe stay under 300 KiB");
 });
 
 test("studio colour choices are user-triggered, mutually exclusive and do not interrupt a workspace note", () => {
   const render = studioHarness();
-  const colourChoices = current => current.filter(node => node.type === "button" && ["Daylight", "Golden hour"].includes(textOf(node)));
-  let current = nodes(render());
-  const group = current.find(node => node.props.role === "group" && node.props["aria-label"] === "Studio colours");
-  assert.ok(group);
-  assert.deepEqual(nodes(group).filter(node => node.type === "button").map(textOf), ["Daylight", "Golden hour"]);
-  assert.deepEqual(colourChoices(current).map(node => node.props["aria-pressed"]), [true, false]);
-  for (const choice of colourChoices(current)) assert.equal(choice.props.type, "button");
-  assert.equal(current.find(node => node.type === "section" && node.props.id === "top").props.className, "studio-hero");
-
-  current.find(node => node.type === "button" && node.props["aria-label"] === "At the screen").props.onClick({ currentTarget: { focus() {} } });
-  current = nodes(render());
-  colourChoices(current).find(node => textOf(node) === "Golden hour").props.onClick();
-  current = nodes(render());
-  assert.deepEqual(colourChoices(current).map(node => node.props["aria-pressed"]), [false, true]);
-  assert.match(current.find(node => node.type === "section" && node.props.id === "top").props.className, /\bstudio-hero--golden\b/);
-  const note = current.find(node => node.type === "aside" && node.props["aria-label"] === "Workspace detail");
-  assert.equal(note.props.hidden, false);
-  assert.ok(textOf(note).includes("From an idea to something useful."));
-  colourChoices(current).find(node => textOf(node) === "Daylight").props.onClick();
-  current = nodes(render());
-  assert.deepEqual(colourChoices(current).map(node => node.props["aria-pressed"]), [true, false]);
-  assert.equal(current.find(node => node.type === "section" && node.props.id === "top").props.className, "studio-hero");
-  assert.equal(current.find(node => node.type === "aside" && node.props["aria-label"] === "Workspace detail").props.hidden, false);
+  const lights = ["Daylight", "Golden hour", "Blue hour"];
+  const state = () => {
+    const current = nodes(render());
+    const toggle = current.find(node => node.props.className === "light-toggle");
+    const group = current.find(node => node.props.role === "group" && node.props["aria-label"] === "Studio colours");
+    assert.ok(group && toggle);
+    assert.equal(group.props.id, toggle.props["aria-controls"]);
+    assert.equal(group.props.hidden, !toggle.props["aria-expanded"]);
+    const choices = nodes(group).filter(node => node.type === "button");
+    assert.deepEqual(choices.map(textOf), lights);
+    for (const choice of choices) assert.equal(choice.props.type, "button");
+    return { toggle, group, choices, hero: current.find(node => node.type === "section" && node.props.id === "top") };
+  };
+  assert.equal(state().group.props.hidden, true);
+  assert.deepEqual(state().choices.map(choice => choice.props["aria-pressed"]), [true, false, false]);
+  assert.equal(state().hero.props.className, "studio-hero");
+  const screen = nodes(render()).find(node => node.props["aria-label"] === "At the screen");
+  screen.props.onClick({ currentTarget: { focus() {} } });
+  let restored = 0;
+  state().toggle.props.ref.current = { focus() { restored++; } };
+  for (const [index, light] of [[1, "gold"], [2, "blue"], [0, "day"]]) {
+    state().toggle.props.onClick();
+    const open = state();
+    assert.equal(open.group.props.hidden, false);
+    open.choices[index].props.onClick();
+    const { toggle, group, choices, hero } = state();
+    assert.equal(group.props.hidden, true);
+    assert.equal(textOf(toggle), lights[index]);
+    assert.equal(hero.props["data-light"], light);
+    assert.deepEqual(choices.map(option => option.props["aria-pressed"]), lights.map((_, i) => i === index));
+    const note = nodes(hero).find(node => node.type === "aside" && node.props["aria-label"] === "Workspace detail");
+    assert.equal(note.props.hidden, false);
+    assert.ok(textOf(note).includes("From an idea to something useful."));
+  }
+  state().toggle.props.onClick();
+  state().hero.props.onKeyDown({ key: "Escape" });
+  assert.equal(state().group.props.hidden, true);
+  assert.equal(nodes(render()).find(node => node.type === "aside").props.hidden, false);
+  assert.equal(restored, 4);
   const source = readFileSync(resolve(repository, "src/components/StudioHome.tsx"), "utf8");
   assert.doesNotMatch(source, /localStorage|sessionStorage|\bsetInterval\s*\(|\bfetch\s*\(/);
+});
+
+test("the track button and the coupe open the same live route; all three views stay in sync", () => {
+  let reduced = false;
+  let next = 0;
+  const frames = new Map();
+  withGlobals({
+    window: { matchMedia: () => ({ matches: reduced }) },
+    performance: { now: () => 0 },
+    requestAnimationFrame(callback) { frames.set(++next, callback); return next; },
+    cancelAnimationFrame(id) { frames.delete(id); },
+  }, () => {
+    const studio = componentHarness("StudioHome");
+    const state = () => {
+      const tree = nodes(studio.render());
+      studio.flushEffects();
+      const component = name => tree.find(node => node.type?.name === name)?.props;
+      const trigger = tree.find(node => node.props.className === "try-track").props;
+      const editor = tree.find(node => node.props.id === trigger["aria-controls"]);
+      assert.equal(editor.props.hidden, !trigger["aria-expanded"]);
+      const board = component("TrackBoard"), car = component("Circuit"), screen = component("Dashboard");
+      assert.equal(!!board, car.active);
+      if (board) {
+        assert.equal(board.bend, car.bend);
+        assert.equal(board.bend, screen.bend);
+        assert.equal(board.progress, car.position);
+        assert.equal(board.progress, screen.progress);
+      } else assert.equal(screen, undefined);
+      return { board, car, trigger, hero: tree.find(node => node.props.id === "top") };
+    };
+    const frame = time => {
+      for (const [id, callback] of [...frames]) {
+        frames.delete(id);
+        callback(time);
+      }
+      return state().board;
+    };
+    try {
+      const entrance = state();
+      assert.equal(entrance.board, undefined);
+      entrance.trigger.onClick();
+      const initial = state().board;
+      initial.onBend(85);
+      assert.equal(state().board.bend, 85);
+      state().board.onRun();
+      assert.equal(state().board.phase, "running");
+      const halfway = frame(1500);
+      assert.ok(halfway.progress > 0 && halfway.progress < 1);
+      assert.equal(frame(6000).phase, "finished");
+      assert.equal(state().board.progress, 1);
+      assert.equal(frames.size, 0);
+      state().board.onRun();
+      assert.equal(state().board.phase, "running");
+      state().board.onReset();
+      assert.equal(state().board.phase, "idle");
+      assert.equal(state().board.bend, initial.bend);
+      assert.equal(state().board.progress, 0);
+      assert.equal(frames.size, 0, "reset cancels in-flight animations");
+      state().board.onBack();
+      assert.equal(frame(7000), undefined);
+      state().car.onOpen();
+      reduced = true;
+      state().board.onRun();
+      state();
+      assert.equal(frame(1).phase, "finished", "reduced motion goes directly to the result");
+      state().hero.props.onKeyDown({ key: "Escape" });
+      assert.equal(frame(2), undefined);
+    } finally { studio.dispose(); }
+    assert.equal(frames.size, 0, "no animation loop survives leaving the experiment");
+  });
 });
 
 test("the screen and window workspace notes preserve their real content and close or Escape restores trigger focus", () => {

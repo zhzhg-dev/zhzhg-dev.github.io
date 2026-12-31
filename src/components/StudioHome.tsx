@@ -1,4 +1,7 @@
-import { useId, useRef, useState, type PointerEvent } from "react";
+import { Circuit, Dashboard } from "./StudioCircuit";
+import { TrackBoard } from "./TrackBoard";
+import { progressAt, simulateTurn } from "../lib/track";
+import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import { AucklandClock } from "./AucklandClock";
 import { WhiteboardExperiment } from "./WhiteboardExperiment";
 import { StudioAbout } from "./StudioAbout";
@@ -19,7 +22,57 @@ export function StudioHome() {
   const whiteboardId = useId();
   const [selected, setSelected] = useState<StudioSpot | null>(null);
   const [whiteboardOpen, setWhiteboardOpen] = useState(false);
-  const [goldenHour, setGoldenHour] = useState(false);
+  const [light, setLight] = useState<"day" | "gold" | "blue">("day");
+  const [visited, setVisited] = useState({ gold: false, blue: false });
+  const [picker, setPicker] = useState(false);
+  const [track, setTrack] = useState(false);
+  const [bend, setBend] = useState(55);
+  const [phase, setPhase] = useState<"idle" | "running" | "finished">("idle");
+  const [progress, setProgress] = useState(0);
+  const board = useRef<HTMLDivElement>(null);
+  const start = useRef<HTMLButtonElement>(null);
+  const lightButton = useRef<HTMLButtonElement>(null);
+  const lights = { day: t("Daylight", "日光"), gold: t("Golden hour", "暖阳"), blue: t("Blue hour", "蓝调傍晚") };
+  const choiceId = useId();
+  const trackId = useId();
+
+  function adjust(value: number) {
+    setPhase("idle");
+    setProgress(0);
+    setBend(value);
+  }
+
+  function toggleTrack(open: boolean) {
+    setSelected(null);
+    setPicker(false);
+    setTrack(open);
+    adjust(55);
+    if (!open) requestAnimationFrame(() => start.current?.focus({ preventScroll: true }));
+  }
+
+  useEffect(() => {
+    if (track) {
+      board.current?.querySelector("button")?.focus({ preventScroll: true });
+      // A tap on the car can come from the bottom of a partially scrolled phone.
+      board.current?.closest(".studio-hero")?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }, [track]);
+
+  useEffect(() => {
+    if (phase !== "running") return;
+    const { duration } = simulateTurn(bend);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const before = performance.now();
+    let raf: number;
+    function update(now: number) {
+      const elapsed = reduced ? 1 : Math.min(1, (now - before) / duration);
+      setProgress(progressAt(elapsed, bend));
+      if (elapsed >= 1) setPhase("finished");
+      else raf = requestAnimationFrame(update);
+    }
+    raf = requestAnimationFrame(update);
+    return () => cancelAnimationFrame(raf);
+  }, [phase, bend]);
   const artRef = useRef<HTMLDivElement>(null);
   const selectedButtonRef = useRef<HTMLButtonElement | null>(null);
   const whiteboardTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -52,32 +105,65 @@ export function StudioHome() {
   }
 
   return <div className="studio-home">
-    <section className={`studio-hero${goldenHour ? " studio-hero--golden" : ""}`} id="top" aria-labelledby={titleId} onKeyDown={event => { if (event.key === "Escape" && selected) { event.preventDefault(); closeNote(); } }}>
-      <div className="studio-intro">
+    <section className={light === "day" ? "studio-hero" : "studio-hero studio-hero--" + (light === "gold" ? "golden" : "blue")}
+      id="top" aria-labelledby={titleId} data-racing={track} data-light={light} onKeyDown={event => {
+        if (event.key !== "Escape") return;
+        if (picker) { setPicker(false); lightButton.current?.focus({ preventScroll: true }); }
+        else if (selected) { event.preventDefault(); closeNote(); }
+        else if (track) toggleTrack(false);
+      }}>
+      <div className="studio-intro" hidden={track}>
         <p className="studio-welcome">{t("Hi, make yourself at home.", "嗨，欢迎来我的小工作室。")}</p>
         <h1 id={titleId} translate="no" lang="en" aria-label="Grant">Grant<span className="studio-name-stop">.</span></h1>
         <p className="studio-role">{t("Game AI Product Management", "游戏 AI 产品管理")}</p>
-        <p className="studio-intro__copy">{t("I like finding out what AI agents can do, and building tools people can try for themselves.", "我喜欢弄清楚 AI 智能体能做到什么，也喜欢把想法做成别人能亲手试试的工具。")}</p>
-        <div className="studio-intro__actions">
-          <button className="studio-intro__experiment" type="button" aria-haspopup="dialog" aria-expanded={whiteboardOpen} aria-controls={whiteboardId} onClick={event => openWhiteboard(event.currentTarget)}>
-            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 2.5v11h11M5 10c1.4 0 1.5-4 3.5-4 1.5 0 1.8 1.5 3 1.5 1 0 1.5-1.5 2-3"/></svg>
-            {t("Try the whiteboard", "试试白板实验")}
-          </button>
-          <a className="studio-intro__link" href="#studio-about">{t("About me", "关于我")} <span aria-hidden="true">↓</span></a>
-        </div>
+        <p className="studio-intro__copy">{t("I test how AI plays and build tools for game developers.", "我研究 AI 怎么玩游戏，也为游戏开发者做工具。")}</p>
+        <button type="button" className="try-track" ref={start} onClick={() => toggleTrack(true)} aria-controls={trackId} aria-expanded={track}>
+          <svg viewBox="0 0 36 25" width="35" height="24" aria-hidden="true">
+            <path d="M4 20Q11 2 17 14T32 5" stroke="currentColor" fill="none" strokeWidth="2.2"/>
+            <circle cx="4" cy="20" r="3.5" fill="#6d7840"/><circle cx="32" cy="5" r="4" fill="#ee850b"/>
+          </svg>
+          {t("Try the track", "试试赛道")}
+        </button>
       </div>
-
+      <div id={trackId} className="room-editor" ref={board} hidden={!track}>
+        {track && <TrackBoard bend={bend} phase={phase} progress={progress} onBend={adjust}
+          onRun={() => { setProgress(0); setPhase("running"); }}
+          onReset={() => adjust(55)} onBack={() => toggleTrack(false)} />}
+      </div>
       <div className="studio-scene" onPointerMove={moveScene} onPointerLeave={resetScene}>
         <div className="studio-scene__movement" ref={artRef}>
           <picture className="studio-scene__picture">
-            <source type="image/webp" srcSet="/studio/grant-cozy-studio-v2-480.webp 480w, /studio/grant-cozy-studio-v2-768.webp 768w, /studio/grant-cozy-studio-v2-1200.webp 1200w, /studio/grant-cozy-studio-v2-1448.webp 1448w" sizes="(max-width: 760px) 100vw, (max-width: 1050px) 65vw, (min-width: 1600px) 1050px, 68vw" />
-            <img className="studio-scene__art" src="/studio/grant-cozy-studio-v2.png" width="1448" height="1086" fetchPriority="high" decoding="async" alt={t("An illustrated cozy studio: a developer in a sage jumper at a wooden desk, a screen and mathematical whiteboard, with Auckland’s skyline through an arched window.", "温暖的小工作室插画：穿鼠尾草绿毛衣的开发者坐在木桌前，旁边是屏幕和数学白板，拱形窗外是奥克兰的天际线。")} />
+            <source type="image/webp" srcSet="/studio/room-day-768.webp 768w, /studio/room-day-1200.webp 1200w, /studio/room-day-1672.webp 1672w" sizes="(max-width: 760px) 162vw, 100vw" />
+            <img className="studio-scene__art" src="/studio/room-day-1672.webp" width="1672" height="941" fetchPriority="high" decoding="async"
+              alt={t("Grant in a green sweater at his studio desk, with a miniature track and an arched window overlooking the harbour.", "Grant 穿着绿毛衣坐在工作室桌前，地上有一段微型赛道，拱窗外是海湾。")} />
           </picture>
-          <div className="studio-hotspots" role="group" aria-label={t("Explore my illustrated workspace", "逛逛我的插画工作室")}>
-            {spots.map(item => <button key={item.id} className={`studio-hotspot studio-hotspot--${item.id}`} type="button" aria-label={item.id === "think" ? t("Try the whiteboard", "试试白板实验") : item.label} aria-haspopup={item.id === "think" ? "dialog" : undefined} aria-pressed={item.id === "think" ? whiteboardOpen : selected === item.id} aria-expanded={item.id === "think" ? whiteboardOpen : selected === item.id} aria-controls={item.id === "think" ? whiteboardId : noteId} onClick={event => { if (item.id === "think") { openWhiteboard(event.currentTarget); return; } selectedButtonRef.current = event.currentTarget; setSelected(current => current === item.id ? null : item.id); }}>
-              <span className="studio-hotspot__dot" aria-hidden="true">{item.id === "home"
-                ? <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" focusable="false"><circle cx="10" cy="10" r="7.25"/><path d="M10 6v4l2.7 1.7"/></svg>
-                : "+"}</span><span className="studio-hotspot__label">{item.id === "think" ? t("Try the whiteboard", "试试白板实验") : item.label}</span>
+          {(["gold", "blue"] as const).map(tone => visited[tone] && (
+            <img key={tone} className="evening" data-tone={tone} alt="" width="1672" height="941"
+              src={`/studio/room-${tone}-1672.webp`}
+              srcSet={`/studio/room-${tone}-768.webp 768w, /studio/room-${tone}-1200.webp 1200w, /studio/room-${tone}-1672.webp 1672w`}
+              sizes="(max-width: 760px) 162vw, 100vw"
+              onLoad={event => { event.currentTarget.dataset.ready = "true"; }} />
+          ))}
+          <Circuit bend={bend} position={track ? progress : .16} active={track} onOpen={() => toggleTrack(true)} />
+          {track && <Dashboard bend={bend} progress={progress} />}
+          <div className="studio-hotspots" role="group" aria-label={t("Explore my illustrated workspace", "逛逛我的插画工作室")} hidden={track}>
+            {spots.map(item => <button key={item.id} className={`studio-hotspot studio-hotspot--${item.id}`} type="button"
+              aria-label={item.id === "think" ? t("Try the whiteboard", "试试白板实验") : item.label}
+              aria-haspopup={item.id === "think" ? "dialog" : undefined}
+              aria-pressed={item.id === "think" ? whiteboardOpen : selected === item.id}
+              aria-expanded={item.id === "think" ? whiteboardOpen : selected === item.id}
+              aria-controls={item.id === "think" ? whiteboardId : noteId}
+              onClick={event => {
+                if (item.id === "think") { openWhiteboard(event.currentTarget); return; }
+                selectedButtonRef.current = event.currentTarget;
+                setSelected(current => current === item.id ? null : item.id);
+              }}>
+              {item.id === "think" && <svg className="board-sketch" viewBox="0 0 180 108" aria-hidden="true">
+                <path d="M16 85Q49 -14 87 49T163 26" stroke="#878c4d" strokeWidth="3" fill="none"/>
+                <circle cx="16" cy="85" r="8" fill="#919853"/><circle cx="62" cy="21" r="8" fill="#ef7921"/>
+                <circle cx="122" cy="80" r="8" fill="#f9b633"/><circle cx="163" cy="26" r="8" fill="#989c50"/>
+              </svg>}
+              <span className="studio-hotspot__label">{item.id === "think" ? t("Try the whiteboard", "试试白板实验") : item.label}</span>
             </button>)}
           </div>
         </div>
@@ -87,12 +173,34 @@ export function StudioHome() {
         {spot && <><button className="studio-note__close" type="button" aria-label={t("Close workspace detail", "关闭工作室小记")} onClick={closeNote}>×</button><h2>{spot.title}</h2>{spot.id === "home" && <AucklandClock />}<p>{spot.description}</p><a href={href(spot.href)}>{spot.link}<span aria-hidden="true">↗</span></a></>}
       </aside>
 
-      <div className="studio-light-control" role="group" aria-label={t("Studio colours", "工作室光线")}><span aria-hidden="true">☀</span><button type="button" aria-pressed={!goldenHour} onClick={() => setGoldenHour(false)}>{t("Daylight", "日光")}</button><button type="button" aria-pressed={goldenHour} onClick={() => setGoldenHour(true)}>{t("Golden hour", "暖阳")}</button></div>
-
-      <p className="studio-location"><span className="studio-location__dot" aria-hidden="true" /> {t("Auckland, New Zealand", "新西兰 · 奥克兰")}</p>
-      <p className="studio-touch-hint">{t("Tap the screen, whiteboard, or clock.", "点点屏幕、白板或窗边时钟。")}</p>
-      <a className="studio-scroll" href="#studio-about" aria-label={t("A little more about Grant", "再了解 Grant 一点")}><span className="studio-scroll__mouse" aria-hidden="true"><span /></span><span>{t("A little more about me", "再了解我一点")}</span></a>
+      <div className="lighting" onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setPicker(false);
+      }}>
+        <button type="button" className="light-toggle" ref={lightButton} aria-expanded={picker} aria-controls={choiceId} onClick={() => setPicker(!picker)}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
+            {light === "blue" ? <path fill="#ffbf42" d="M10 2a10 10 0 1 0 12 13A10 10 0 0 1 10 2" /> :
+              <><circle cx="12" cy="12" r="6" fill="#f58b04" /><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" stroke="#e37d07" strokeWidth="2" strokeLinecap="round" /></>}
+          </svg>
+          {lights[light]}
+          <svg width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="m1 1 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2"/></svg>
+        </button>
+        <div id={choiceId} role="group" aria-label={t("Studio colours", "工作室光线")} hidden={!picker}>
+          {(["day", "gold", "blue"] as const).map(key => <button key={key} type="button" aria-pressed={light === key}
+            onClick={() => {
+              if (key !== "day") setVisited(previous => ({ ...previous, [key]: true }));
+              setLight(key);
+              setPicker(false);
+              lightButton.current?.focus({ preventScroll: true });
+            }}>{lights[key]}</button>)}
+        </div>
+      </div>
     </section>
+    <div className="room-extras">
+      <button className="studio-intro__experiment" type="button" aria-haspopup="dialog" aria-expanded={whiteboardOpen} aria-controls={whiteboardId} onClick={event => openWhiteboard(event.currentTarget)}>
+        {t("Try the whiteboard", "试试白板实验")}
+      </button>
+      <a href="#studio-about">{t("About me", "关于我")} ↓</a>
+    </div>
 
     <WhiteboardExperiment id={whiteboardId} open={whiteboardOpen} onClose={() => setWhiteboardOpen(false)} returnFocusRef={whiteboardTriggerRef} />
 
