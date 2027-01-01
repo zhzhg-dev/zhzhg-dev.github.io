@@ -1,0 +1,122 @@
+.studio-site .lc-play {
+  position:absolute;top:31%;left:74%;transform:translate(-50%,-68%) rotate(-3deg);
+  z-index:7;pointer-events:auto;display:inline-flex;align-items:center;gap:.65em;
+  border:2px solid #fff9dd;background:#173750;color:#fff9e9;padding:.7em 1em;border-radius:16px;
+  box-shadow:0 3px #a15a2d,0 7px 11px #52381850;
+  font-size:clamp(12px,1vw,18px);font-weight:720;white-space:nowrap;transition:transform .2s;
+}
+.studio-site .lc-play svg { width:.85em;color:#ffad44; }
+.studio-site .lc-play small { font-size:.75em;color:#ffc862; }
+.studio-site .lc-play:hover { transform:translate(-50%,-77%) rotate(0deg) scale(1.04); }
+body:has(.lc[open]) {overflow:hidden}
+dialog.lc {
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;
+  border:0;margin:0;padding:0;color:#fff9ed;background:transparent;user-select:none;
+  font:600 15px/1.4 Onest,system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  --dark:#152f45;--paper:#fff7df;--sun:#ffaf3f;
+  --pad:max(18px,3vmin,env(safe-area-inset-top));
+}
+.lc::backdrop {background:#12253233}
+.lc .lc-view {display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.lc[data-mode=load] canvas {visibility:hidden}
+.lc .lc-view[data-orbit=true] {cursor:grab}
+.lc .lc-view[data-orbit=true]:active {cursor:grabbing}
+.lc button {
+  color:var(--paper);background:var(--dark);border:0;font:inherit;
+  border-radius:16px;min-height:44px;padding:.7em 1.16em;transition:transform .16s;
+}
+.lc button:hover {transform:translateY(-2px)}
+.lc button:active {transform:scale(.96)}
+.lc button:focus-visible,.lc input:focus-visible {outline:3px solid #ff9922;outline-offset:3px}
+.lc .lc-tools {position:absolute;top:var(--pad);right:var(--pad);display:flex;gap:7px;z-index:3}
+.lc .lc-close {font-size:25px;padding:0;width:44px;border-radius:50%;line-height:1}
+.lc .lc-message,.lc .lc-hint {
+  position:absolute;bottom:18%;left:50%;transform:translateX(-50%);width:max-content;max-width:88vw;
+  text-align:center;background:var(--dark);border-radius:15px;padding:12px 22px;pointer-events:none;
+}
+.lc .lc-film {
+  position:absolute;inset:auto var(--pad) var(--pad);display:flex;align-items:center;gap:1em;
+}
+.lc .lc-film b {font:800 clamp(24px,3vw,48px)/1 var(--font-display);text-shadow:0 2px 14px #162637ac;letter-spacing:-.04em}
+.lc .lc-film input {accent-color:#ffad32;flex:1;min-width:30px;height:40px}
+.lc .lc-skip {margin-left:auto}
+.lc .lc-heading,.lc .lc-grid {position:absolute;left:50%;transform:translateX(-50%);width:94%;text-align:center}
+.lc .lc-heading {top:15%;filter:drop-shadow(0 3px 5px #3c281bb0)}
+.lc h2 {font:800 clamp(42px, min(8vw,12vh),125px)/1 var(--font-display);letter-spacing:-.065em;margin:6px 0}
+.lc small {font-size:12px;font-weight:790;letter-spacing:.11em;text-transform:uppercase}
+.lc .lc-grid {bottom:5%}
+.lc .lc-grid p {margin:0 auto 12px;text-shadow:0 1px 5px #192730,0 2px 14px #192730;max-width:92%}
+.lc .lc-grid div {display:flex;align-items:center;gap:8px;justify-content:center}
+.lc .lc-go {color:var(--dark);background:var(--sun);font-weight:780;box-shadow:0 3px #b8511c}
+.lc .lc-grid .lc-go {font-size:19px;padding:.8em 1.5em}
+.lc .lc-speed {position:absolute;top:var(--pad);left:var(--pad);font-size:11px;letter-spacing:.03em;text-shadow:0 1px 5px #123;line-height:1}
+.lc .lc-speed strong {font:800 46px/1 var(--font-display);letter-spacing:-.055em}
+.lc .lc-speed span {display:block;font-size:16px;margin-top:4px}
+.lc .lc-position {position:absolute;top:calc(var(--pad) + 22px);left:35%;width:30%;height:4px;border-radius:3px;background:#fffce29c;box-shadow:0 1px 4px #1b35596e}
+.lc .lc-position i {position:absolute;width:14px;height:14px;border:2px solid var(--paper);box-shadow:0 1px 4px #1b3559ac;background:#f38524;border-radius:50%;transform:translate(-50%,-80%)}
+.lc .lc-position i+i {background:#1564c0;transform:translate(-50%,12%)}
+.lc .lc-count {position:absolute;left:50%;top:33%;transform:translate(-50%,-50%);font:800 105px/1 var(--font-display);text-shadow:0 4px 1px #ad5820,0 9px 22px #17263390}
+.lc .lc-controls {position:absolute;inset:auto var(--pad) max(4%,env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:8px;align-items:center}
+.lc .lc-controls button {min-width:130px;min-height:80px;touch-action:none;-webkit-touch-callout:none;font-size:20px;box-shadow:0 4px #0a1b2a}
+.lc .lc-controls button[data-lit=true] {color:var(--dark);background:var(--sun);box-shadow:0 4px #a55627}
+.lc .lc-controls button:is(:active,[aria-pressed=true]) {transform:translateY(3px);box-shadow:none}
+.lc kbd {display:block;margin-top:4px;font:600 12px/1.2 Onest,sans-serif;opacity:.85}
+.lc .lc-meter {width:min(270px,40vw);text-align:center;font-size:17px}
+.lc .lc-meter b {text-shadow:0 1px 3px #152f45,0 2px 8px #152f45}
+.lc .lc-meter span,.lc .lc-meter i {display:block;border-radius:16px;background:#f99e23}
+.lc .lc-meter span {margin-top:6px;background:var(--dark);border:3px solid var(--dark)}
+.lc .lc-meter i {height:9px}
+.lc .lc-results {
+  position:absolute;right:var(--pad);bottom:var(--pad);background:#fff9ebf7;color:var(--dark);
+  width:min(410px,100% - 2 * var(--pad));border-radius:26px;padding:clamp(18px,3vmin,32px);
+  box-shadow:0 10px 34px #1b294750;max-height:calc(100% - 3 * var(--pad) - 44px);
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;user-select:text;
+}
+.lc .lc-results small {color:#884620}
+.lc .lc-results h2 {font-size:clamp(32px,6vmin,54px);margin:6px 0 14px}
+.lc .lc-results p {font-size:13px;line-height:1.45;color:#3e5361;margin:10px 0 14px;font-weight:460}
+.lc .lc-times,.lc .lc-actions {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lc .lc-times span {color:#1c5f92}
+.lc .lc-actions button {flex:1;padding-inline:5px;font-size:14px}
+.lc .lc-reset button {background:none;color:#4c5d68;min-height:36px;margin:10px 0 -6px;font-size:13px}
+.lc fieldset {margin:20px 0 0;min-width:0;border:0;padding:4px 0 0}
+.lc legend {font-size:17px;font-weight:750;padding:0}
+.lc label {display:flex;gap:10px;align-items:center;font-size:14px;min-height:35px}
+.lc output {font-size:13px;text-align:right;min-width:42px}
+.lc label input {flex:1;min-width:20px;height:31px;accent-color:#da6222;margin:0;cursor:pointer}
+.lc select {margin-left:auto;background:white;color:var(--dark);padding:5px;border:1px solid #c2b69b;border-radius:9px;font:inherit}
+.lc::before {content:"";position:absolute;inset:0;z-index:0;pointer-events:none}
+.lc .lc-view {z-index:-1}
+.lc:not([data-mode=load])::before {background:linear-gradient(180deg,#141e3b55,transparent 23%,transparent 73%,#0d1e3661)}
+.lc[data-mode=ready]::before {background:linear-gradient(180deg,#0f223d91,transparent 52%,transparent 64%,#0f20368a)}
+.lc .lc-hint {bottom:auto;top:var(--pad);left:var(--pad);transform:none;font-size:13px;padding:9px 14px;background:#142c44bd}
+.studio-site[data-language=zh] .lc,.studio-site[data-language=zh] .lc h2 {font-family:inherit;letter-spacing:0}
+@media (max-width:760px) {
+  .studio-site .lc-play {font-size:12px;padding:.58em .8em;gap:.45em;border-radius:13px;left:72%;top:30%}
+  .lc .lc-film {gap:6px;font-size:13px}
+  .lc .lc-film button,.lc .lc-tools button:not(.lc-close) {padding:8px 11px;font-size:13px;border-radius:13px}
+  .lc .lc-controls button {min-width:min(24vw,104px);padding:8px;font-size:16px;min-height:64px}
+  .lc .lc-meter {font-size:14px;flex:1;max-width:170px}
+  .lc .lc-position {top:calc(2 * var(--pad) + 64px);width:60%;left:20%}
+  .lc .lc-speed strong {font-size:32px}
+  .lc .lc-grid p {font-size:14px;text-wrap:balance}
+  .lc .lc-results {font-size:13px;padding:18px}
+  .lc .lc-actions button,.lc label {font-size:13px}
+  .lc .lc-hint {top:calc(var(--pad) + 54px);left:50%;transform:translateX(-50%)}
+}
+@media (max-height:510px) {
+  .lc {font-size:13px}
+  .lc .lc-heading {top:7%;width:50%}
+  .lc .lc-heading small,.lc .lc-hint {display:none}
+  .lc .lc-heading h2 {font-size:34px}
+  .lc .lc-grid {bottom:3%}
+  .lc .lc-grid .lc-go {font-size:15px}
+  .lc .lc-grid p {margin-bottom:5px;font-size:13px}
+  .lc .lc-controls button {min-height:54px}
+  .lc .lc-position {top:25px;left:26%;width:32%}
+  .lc .lc-results {top:10px;right:80px;bottom:10px;width:min(420px,100% - 110px);max-height:none}
+}
+@media (pointer:coarse) { .lc kbd {display:none} }
+@media (prefers-reduced-motion:reduce) {
+  .studio-site .lc-play,.lc button {transition:none}
+}

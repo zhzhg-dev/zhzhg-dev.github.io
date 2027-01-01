@@ -1,4 +1,5 @@
 import { Circuit, Dashboard } from "./StudioCircuit";
+import { LastCorner, prepareRace } from "./LastCorner";
 import { Garage } from "./Garage";
 import { TrackBoard } from "./TrackBoard";
 import { progressAt, simulateTurn } from "../lib/track";
@@ -21,6 +22,16 @@ export function StudioHome() {
   const titleId = useId();
   const noteId = useId();
   const whiteboardId = useId();
+  const [race,setRace]=useState<DOMRect | null>(null);
+  function openRace(){
+    const display=artRef.current?.querySelector(".studio-hotspot--build");
+    if(display)setRace(display.getBoundingClientRect());
+  }
+  useEffect(()=>{
+    if(new URLSearchParams(window.location?.search).get("play")!=="last-corner")return;
+    const id=requestAnimationFrame(openRace);
+    return ()=>cancelAnimationFrame(id);
+  },[]);
   const [garage,setGarage] = useState(false);
   const [paint,setPaint] = useState("#fc8618");
   const [selected, setSelected] = useState<StudioSpot | null>(null);
@@ -160,6 +171,11 @@ export function StudioHome() {
           <Circuit bend={bend} position={track ? progress : .16} active={track} light={light} paint={paint} onOpen={() => setGarage(true)} />
           {track && <Dashboard bend={bend} progress={progress} />}
           <div className="studio-hotspots" role="group" aria-label={t("Explore my illustrated workspace", "逛逛我的插画工作室")} hidden={track}>
+            <button className="lc-play" type="button" aria-haspopup="dialog" onClick={openRace}
+              onPointerEnter={()=>void prepareRace().catch(()=>{})}>
+              <svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true"><path d="M1 2Q1 0 3 1L15 8Q16 9 15 10L3 17Q1 18 1 16Z"/></svg>
+              {t("The Last Corner","决胜弯")}<small>3D</small>
+            </button>
             <a className="desk-book" href={href("/resume/")} aria-label={t("Read my résumé", "翻开我的简历")}><span>{t("Résumé", "简历")}</span></a>
             <a className="desk-voice" href={href("/projects/#evovox")} aria-label={t("Listen to EvoVox", "试听 EvoVox")}>
               <svg aria-hidden="true" viewBox="0 0 70 35" stroke="currentColor" strokeWidth="5" strokeLinecap="round">
@@ -241,6 +257,7 @@ export function StudioHome() {
 
     <WhiteboardExperiment id={whiteboardId} open={whiteboardOpen} onClose={() => setWhiteboardOpen(false)} returnFocusRef={whiteboardTriggerRef} />
 
+    {race && <LastCorner paint={paint} light={light} origin={race} onExit={()=>setRace(null)}/>}
     {garage && <Garage paint={paint} light={light} onPaint={setPaint} onExit={()=>setGarage(false)} />}
     <StudioStory />
   </div>;
