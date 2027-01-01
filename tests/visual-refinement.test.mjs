@@ -84,7 +84,8 @@ test("About introduces Grant and owns personal background without turning into a
   assert.equal(heroImages.length, 1);
   assert.equal(heroImages[0].src, "/studio/room-day-1672.webp");
   const contextualImages = images.filter(image => image.src !== heroImages[0].src);
-  assert.equal(contextualImages.length, 0, "the personal reading area does not repeat the hero with another decorative image");
+  assert.deepEqual(contextualImages.map(i=>i.src), ["/studio/portrait.webp"]);
+  assert.equal(contextualImages[0].loading, "lazy");
   for (const project of projects) {
     assert.ok(!images.some(image => image.src === project.cover), "the full project-cover gallery belongs on Projects");
     assert.ok(!text.includes(project.description), `${project.title} complete case stays on Projects`);
@@ -94,7 +95,8 @@ test("About introduces Grant and owns personal background without turning into a
   assert.equal(whiteboards.length, 1, "About has its own closed whiteboard experiment, not a project-case catalogue");
   assert.match(whiteboards[0].markup, /Close whiteboard experiment/);
   assert.doesNotMatch(whiteboards[0].markup.slice(0, whiteboards[0].markup.indexOf(">") + 1), /\sopen(?:\s|=|>)/);
-  assert.doesNotMatch(html, /<canvas\b|<iframe\b|<video\b/);
+  assert.equal(elements(html, "canvas").length, 1);
+  assert.doesNotMatch(html, /<iframe\b|<video\b/);
 });
 
 test("the compatible Experience address preserves the complete background and selects About", () => {
@@ -123,6 +125,8 @@ test("About distinguishes personal research from employment without adding a nav
 test("Contact has actual professional destinations and no invented address, form or project catalogue", () => {
   const html = renderAt(App, { page: "contact" });
   assert.ok(plainText(html).includes("Say hello."));
+  assert.equal(elements(html,"textarea").length,1);
+  assert.match(html,/Nothing is sent from here/);
   assert.match(plainText(html), /game AI/i);
   const links = elements(html, "a");
   for (const target of [profile.linkedin, profile.github]) {
@@ -131,7 +135,7 @@ test("Contact has actual professional destinations and no invented address, form
     assert.equal(link.target, "_blank");
     assert.ok(link.rel?.split(/\s+/).some(value => ["noopener", "noreferrer"].includes(value)));
   }
-  assert.doesNotMatch(html, /<form\b|<input\b|<textarea\b|mailto:|@gmail\.com|studio-project-card/);
+  assert.doesNotMatch(html, /<form\b|<input\b|mailto:|@gmail\.com|studio-project-card/);
 });
 
 test("Projects leads with a single Folio spotlight and six gallery covers, with accessible case triggers and external actions", () => {

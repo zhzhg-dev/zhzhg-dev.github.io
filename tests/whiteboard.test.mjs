@@ -328,7 +328,8 @@ test("the whiteboard presents labelled local illustrative controls and contains 
   const sources = ["src/components/WhiteboardExperiment.tsx", "src/lib/whiteboard-model.ts"].map(path => readFileSync(resolve(repository, path), "utf8")).join("\n");
   assert.doesNotMatch(sources, /\bfetch\s*\(|new\s+(?:WebSocket|XMLHttpRequest)|\blocalStorage\b/);
   const dependencies = JSON.parse(readFileSync(resolve(repository, "package.json"), "utf8")).dependencies;
-  assert.deepEqual(Object.keys(dependencies).sort(), ["react", "react-dom"]);
+  assert.doesNotMatch(sources, /studio3d|from "three"/);
+  assert.deepEqual(Object.keys(dependencies).sort(), ["react", "react-dom", "three"]);
 });
 
 test("whiteboard styles retain responsive sizing, visible focus, direct touch controls and reduced-motion safeguards", () => {

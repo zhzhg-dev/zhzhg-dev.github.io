@@ -19,8 +19,8 @@ Rollback baseline for this typography and background update: `5e0de73d6de3b1ec72
 The three visible tabs are **About**, **Projects**, and **Contact**. They are real page links rather than controls that hide a single stacked page. The selected tab has `aria-current="page"` and a sage pill treatment; all three remain available on mobile.
 
 - **About (`/`)** opens with an original cozy studio illustration and Grant’s name. A short personal introduction leads into current interests, a compact work and education timeline, and volunteering. The complete background remains available at `/experience/`.
-- **Projects (`/projects/`)** leads with Folio’s full workspace screenshot and a brief explanation of how it handles evidence. Six more projects follow in a cover gallery that adapts from three columns to two and then one. A bilingual paper label identifies the technical type on each cover, the card gives a one-line purpose, and the case retains the full type and focus. ExplainLab and NZ Electricity Intelligence retain editorial covers built around real screenshots. The five toolkit groups follow the gallery. Every cover has a visible “View details” action that opens a native dialog; demo and source destinations remain separate, explicit text links.
-- **Contact (`/contact/`)** provides Grant’s actual LinkedIn and GitHub destinations. It does not include a fictitious email address or a form without a working delivery mechanism.
+- **Projects (`/projects/`)** groups all seven projects on a shelf or in a compact index. The default on small screens is the index. Filter by apps, simulations or machine learning. The previous/next controls in an open case follow the visible group, updating the same history entry.
+- **Contact (`/contact/`)** links to LinkedIn and GitHub. The postcard is a local draft editor, not a delivery form. The visitor can copy text to paste on LinkedIn. The site neither stores nor sends drafts.
 - **Experience (`/experience/`)** remains a compatible address for existing links. It presents the complete background and selects the About navigation tab. An in-page index leads directly to work, education and volunteering.
 
 Folio is a working preview with public source code, not an advertised live public demo. ExplainLab is an educational systems simulator, not an AI application or production benchmark. Electricity forecasting results describe historical holdout evaluation, not operational forecasts or market advice. L2R is a completed course-research milestone, not physical racing-car deployment. Public copy does not list future employment as present experience or describe Grant as seeking a role.
@@ -29,19 +29,19 @@ The work timeline records the end of the teaching assistantship and start of the
 
 ## Visual and interaction system
 
-The home page is a sunlit studio with a miniature floor track. The room, orange coupe and mailbox are illustrated raster assets, not a live 3D scene or a photograph of Grant. The physical track and monitor are SVG graphics; all headings, controls and personal copy remain HTML. The same palette of cream, woodland ink, sage and orange carries over to the project shelves and the contact postcards.
+The room lighting plates, portrait, grasslands, and the contact mailbox vignette are illustrations. The road on the floor and the miniature monitor display are SVG. The car on that road and the garage use the same original Three.js mesh model with independent wheels, body and lighting. The 3D code loads only from the home page. If WebGL 2 is unavailable, the floor displays a flag, and the garage explains what is unavailable. The rest of the site stays usable.
 
 Bricolage Grotesque provides display typography and Onest provides body and navigation text. Both variable fonts use self-hosted WOFF2 Latin subsets from the official Google Fonts distribution, with the original TTF files as secondary fallbacks and their Open Font License files in `public/fonts/`; no external font request is needed. Font preloads match the WOFF2 resources actually used by the CSS.
 
 The hero uses a responsive `<picture>` with 768, 1200 and 1672px WebP variants, layout-aware `sizes`, intrinsic dimensions and a matching home-only preload. All routes share `public/og-grant-studio-track.png`, a 1200×630 screenshot of the English daylight homepage. The old `prepare-studio-assets.mjs` script is for the previous illustration and its separate share card only.
 
-The lower About page uses the same light visual language as the studio hero, with soft paper tones and a compact work/education journey. The real L2R replay and its bounded caption stay on Projects. Home links to the complete background, where work details can be read or collapsed. All five toolkit groups are directly readable on Projects rather than hidden in separate drawers. Education and community keep their deep-link anchors. These presentation changes add no account, data collection or runtime dependency.
+The lower About page pairs an illustrated portrait with two interactive research notes. The Grid A SAC example displays mean fractional laps on unseen synthetic tracks, not success rates. The separate illustrated career handbook uses chapter tabs and preserves the full background at /experience/.
 
 The screen, mathematical board and Auckland window have native button hotspots. The screen and window open personal notes with real related destinations, a polite live region, a selected state and a close control. The window note shows Auckland’s local date and time using the browser’s `Pacific/Auckland` time zone, including daylight saving. Its minute timer runs only while open; it makes no network requests and does not store preferences. The board and the visible “Try the whiteboard” button open the same interactive curve-fitting experiment. Escape and closing return focus to the originating button. Fine-pointer movement is limited to 6px horizontally and 4px vertically; touch and reduced-motion settings do not receive that effect. There is no continuous autoplay animation.
 
 Daylight, Golden hour and Blue hour are visitor-controlled. Alternative scenes load only on demand. Changing the light does not close a note, reset the track, or store any preferences.
 
-“Try the track” and the orange coupe open the same accessible curve editor. The board, monitor and road use the same curve function. A deterministic simulation caps cornering speed by path curvature and limits braking and acceleration; this is not an L2R replay or a trained policy. With reduced motion enabled, the result appears without travelling animation.
+“Bend lab” runs a local curve simulation on the board, monitor and floor. Reduced motion skips the travelling animation. “3D garage” and the car itself open the turntable: drag to rotate, change the paint or steer the front wheels. In the time trial, the guide rail steers automatically; press and hold ↑/W or ↓/S or the on-screen pedals to control momentum and braking. Overspeed causes slides. The time trial and bend experiment are local rule-based demos, not trained AI or L2R replays.
 
 ### Whiteboard experiment
 
@@ -120,6 +120,6 @@ Shared personal details, navigation, experience, projects, skills, education and
 
 ## Deployment
 
-The user authorised this cozy-studio revision and direct publication on 3 November 2026. Background-browser verification covers the desktop layout, 390px and 320px mobile layouts, scene notes and focus restoration, colour choices, whiteboard fitting and slider controls, project-case history, cover loading and contact destinations. Automated checks remain separate from visual-quality assessment. The previous production baseline is `aaa5e7e0c101994cf29a6b243817488edf1396d0`; history is preserved for a later user-requested rollback.
+The previous illustrated studio release is `cfea70d`. Git history preserves the original bitmap car and gallery for rollback.
 
 `.github/workflows/deploy.yml` installs dependencies, builds `dist/`, runs the test suite and deploys through the official GitHub Pages actions on pushes to `main` or a manual workflow run. Deployment is confirmed by a successful GitHub Actions run and fresh inspection of the production pages, not by a successful local build alone.

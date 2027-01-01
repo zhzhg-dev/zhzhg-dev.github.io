@@ -1,0 +1,149 @@
+.post-office {
+  --post-leaf: #425832;
+  --post-ink: #263c2b;
+  --post-soft: #615c4f;
+  color: var(--post-ink);
+  width: min(86%, 1170px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 98px);
+  padding-block: clamp(25px, 6svh, 96px) clamp(48px, 8svh, 110px);
+}
+.post-desk { min-width: 0; }
+.post-greeting h1 {
+  font: 750 clamp(52px, 6.9vw, 96px)/1 var(--font-display);
+  letter-spacing: -.037em;
+}
+.post-greeting p {
+  margin-top: 1em;
+  max-width: 38ch;
+  font-size: clamp(15px, 1.3vw, 18px);
+  line-height: 1.6;
+  color: var(--post-soft);
+}
+.post-mailbox {
+  margin: 6px auto 18px;
+  width: min(100%, 49svh);
+  height: auto;
+  filter: drop-shadow(0 13px 6px #68381720);
+}
+.post-addresses { display: flex; align-items: center; }
+.post-addresses a { flex: 1; padding: 6px 0; color: var(--post-soft); font-size: clamp(12px, 1vw, 14px); }
+.post-addresses a + a { border-left: 1px solid #cdbfa9; padding-left: 7%; }
+.post-addresses strong {
+  display: block;
+  margin-top: 4px;
+  color: var(--post-leaf);
+  font: 700 clamp(20px, 2.2vw, 32px)/1.08 var(--font-display);
+  letter-spacing: -.02em;
+}
+.post-addresses strong span { font-family: Onest, sans-serif; font-size: .65em; vertical-align: .18em; }
+.post-addresses a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; }
+.post-paper {
+  isolation: isolate;
+  position: relative;
+  padding: clamp(24px, 3vw, 46px);
+}
+.post-paper::before, .post-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid #d6c6a772;
+  border-radius: 10px;
+  box-shadow: 0 2px 2px #704c251f, 0 13px 26px #74420f17;
+}
+.post-paper::before {
+  z-index: -2;
+  transform: translateY(6px) rotate(-3deg);
+  background: repeating-linear-gradient(45deg,#c07339 0 14px,#ffedce 14px 30px,#798761 30px 44px,#ffedce 44px 60px);
+}
+.post-paper::after {
+  z-index: -1;
+  background: linear-gradient(108deg, #fffdf4, #fff8e8);
+}
+.post-letterhead, .post-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.post-letterhead h2 {
+  font: 700 clamp(29px, 3vw, 42px)/1.1 var(--font-display);
+  letter-spacing: -.025em;
+}
+.post-stamp { width: min(36%, 156px); margin: -10px -2% 0 0; }
+.post-topics { display: flex; gap: 8px; margin-block: 20px; flex-wrap: wrap; }
+.post-topics button {
+  padding: 9px clamp(11px, 1.3vw, 22px);
+  font-size: clamp(13px, 1.1vw, 16px);
+  font-weight: 540;
+  border-radius: 24px;
+  color: #39492f;
+  border: 1px solid #cfd1b8;
+  background: transparent;
+  min-height: 40px;
+}
+.post-topics button:hover { background: #ebecd8; }
+.post-topics [aria-pressed=true] { background: #dfe6cc; border-color: #788958; }
+.post-message label { display: block; font-size: 13px; font-weight: 620; margin-bottom: 6px; color: var(--post-soft); }
+.post-message textarea {
+  display: block;
+  width: 100%;
+  padding: 0 3px;
+  font-size: clamp(16px, 1.32vw, 19px);
+  color: var(--post-ink);
+  line-height: 2;
+  height: 8em;
+  min-height: 6em;
+  resize: vertical;
+  border: 0;
+  border-radius: 0;
+  background: repeating-linear-gradient(transparent 0 calc(2em - 1px), #ded7c2 calc(2em - 1px) 2em);
+}
+.post-message textarea:focus { outline: 2px solid #788958; outline-offset: 5px; }
+.post-message textarea::placeholder { color: #756e60; }
+.post-tools { margin-top: 28px; justify-content: flex-start; gap: 18px; }
+.post-copy {
+  background: var(--post-leaf);
+  padding: 13px 19px;
+  border: none;
+  border-radius: 9px;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: white;
+}
+.post-copy:disabled { background: #e5e4d4; color: #666454; cursor: default; }
+.post-copy:hover:enabled { background: #283b22; }
+.post-tools p { font-size: 13px; line-height: 1.5; color: var(--post-soft); max-width: 31ch; }
+@media (min-width: 781px) and (max-height: 710px) {
+  .post-office { padding-block: 20px 38px; }
+  .post-mailbox { width: min(90%, 43svh); }
+  .post-greeting h1 { font-size: clamp(48px,5.6vw,76px); }
+  .post-paper { padding-block: 23px; }
+  .post-stamp { width: min(34%, 120px); }
+  .post-topics { margin-block: 14px; }
+}
+@media (max-width: 1000px) {
+  .post-office { width: 90%; gap: 4vw; }
+  .post-tools { gap: 12px; }
+  .post-copy { padding-inline: 13px; font-size: 14px; }
+}
+@media (max-width: 780px) {
+  .post-office { width: min(89%, 560px); grid-template-columns: 100%; gap: 32px; padding-block: 22px 58px; }
+  .post-desk { display: grid; grid-template-columns: 59% 41%; align-items: center; }
+  .post-greeting h1 { font-size: clamp(32px, 9vw, 54px); }
+  .post-greeting p { margin-top: 10px; font-size: 14px; }
+  .post-mailbox { margin: 0; width: 100%; }
+  .post-addresses { grid-column: 1/-1; margin-top: 15px; }
+  .post-paper { padding: clamp(16px, 5vw, 30px); }
+  .post-stamp { margin-top: 0; }
+  .post-topics { margin-block: 14px; gap: 6px; }
+  .post-topics button { padding: 7px 10px; min-height: 40px; }
+  .post-tools { margin-top: 22px; }
+  .post-tools p { font-size: 12px; }
+}
+@media (max-width: 375px) {
+  .post-topics button { font-size: 12px; padding-inline: 7px; }
+  .post-tools { align-items: start; flex-direction: column; }
+}

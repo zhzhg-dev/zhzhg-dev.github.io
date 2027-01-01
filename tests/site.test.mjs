@@ -131,7 +131,7 @@ test("production includes every required local image, font and license", async (
     "favicon.svg", "og.png", "robots.txt", "sitemap.xml", ".nojekyll",
     "projects/autonomous-racing.webp", "projects/l2r-training-diversity.png", "projects/course-review.webp", "projects/study-planner.webp", "projects/rumour-simulation.webp",
     "projects/nz-electricity-forecast.png", "projects/folio.png", "projects/explainlab-landscape.jpg",
-    "studio/coupe.webp",
+    "studio/portrait.webp", "studio/highland.webp", "studio/mailbox.webp",
     ...["day", "gold", "blue"].flatMap(light => [768, 1200, 1672].map(width => `studio/room-${light}-${width}.webp`)),
     "fonts/Onest-variable.ttf", "fonts/OFL.txt",
     "fonts/bricolage/BricolageGrotesque-variable.ttf", "fonts/bricolage/OFL.txt",

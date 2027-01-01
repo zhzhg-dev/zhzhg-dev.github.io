@@ -1,8 +1,10 @@
-import { memo, useMemo } from "react";
+import { memo, useMemo, useRef, useState, useEffect } from "react";
 import { curveHeight } from "../lib/track";
 import { useLanguage } from "../i18n";
 
-type CircuitProps = { bend: number; position: number; active: boolean; onOpen: () => void };
+import type { FloorState, Lighting } from "../lib/studio3d";
+
+type CircuitProps = { light:Lighting; paint:string; bend: number; position: number; active: boolean; onOpen: () => void };
 
 // Project the board into the foreground strip in the room's native coordinates.
 // The road recedes into the gap between the two front desk legs.
@@ -44,16 +46,43 @@ const Road = memo(function Road({ bend }: { bend: number }) {
   </svg>;
 });
 
-export function Circuit({ bend, position, active, onOpen }: CircuitProps) {
+function CarView(state:FloorState) {
+  const canvas=useRef<HTMLCanvasElement>(null);
+  const latest=useRef(state);
+  const draw=useRef<() => void>(()=>{});
+  const [lost,setLost]=useState(false);
+  useEffect(()=>{ latest.current=state; draw.current(); },[state]);
+  useEffect(()=>{
+    const surface=canvas.current!;
+    let gone=false;
+    let cleanup:(()=>void)|undefined;
+    function fallback(){if(!gone)setLost(true);}
+    surface.addEventListener("webglcontextlost",fallback);
+    import("../lib/studio3d").then(({mountFloor})=>{
+      if(gone)return;
+      const model=mountFloor(surface);
+      const paint=()=>model.draw(latest.current);
+      const observer=new ResizeObserver(paint);
+      observer.observe(surface);
+      draw.current=paint;
+      cleanup=()=>{observer.disconnect();model.dispose();};
+      paint();
+    }).catch(fallback);
+    return ()=>{gone=true;surface.removeEventListener("webglcontextlost",fallback);cleanup?.();};
+  },[]);
+  return lost ? <span aria-hidden="true" className="chequered">⚑</span> : <canvas className="coupe-body" ref={canvas} aria-hidden="true"/>;
+}
+
+export function Circuit({ bend, position, active, onOpen, light, paint }: CircuitProps) {
   const { t } = useLanguage();
   const { x, y } = onFloor(position, bend);
   const angle = Math.atan((y - onFloor(position + .01, bend).y) / 6.4) * 180 / Math.PI;
   return <>
     <Road bend={bend} />
-    <button type="button" className="room-car" aria-label={t("Try the track", "试试赛道")}
+    <button type="button" className="room-car" aria-label={t("Open the 3D garage", "打开三维车库")}
       disabled={active} onClick={onOpen}
-      style={{ left: x / 16.72 + "%", top: y / 9.41 + "%", transform: "translate(-50%, -87%) rotate(" + (active ? angle * .65 + 4 : 1) + "deg)" }}>
-      <span className="coupe-body" />
+      style={{ left: x / 16.72 + "%", top: y / 9.41 + "%", transform: "translate(-50%, -81%) rotate(" + (active ? angle * .35 : 0) + "deg)" }}>
+      <CarView {...{position,angle,bend,light,paint}}/>
     </button>
   </>;
 }

@@ -11,5 +11,8 @@
 .project-cover--nz-electricity-forecasting .project-cover__name { font-size: clamp(21px, 7.6cqw, 37px); }
 .project-cover--nz-electricity-forecasting .project-cover__frame { background: #f7f9fc; border-color: #f7f9fc; box-shadow: -4px 8px 26px #1738501e; }
 .project-cover--nz-electricity-forecasting .project-cover__frame > img { width: 148%; left: -4%; top: -75%; }
+[data-view="index"] .project-cover__line { display: none; }
+[data-view="index"] .project-cover__name { font-size: 10cqw; }
+[data-view="index"] .project-cover__frame { top: 33%; }
 .studio-project-card__cover:hover .project-cover__frame, .studio-project-card__cover:focus-visible .project-cover__frame { transform: rotate(-1deg) translateY(-3px); }
 @media (prefers-reduced-motion: reduce) { .project-cover__frame { transition: none; } .studio-project-card__cover:hover .project-cover__frame, .studio-project-card__cover:focus-visible .project-cover__frame { transform: rotate(-3deg); } }

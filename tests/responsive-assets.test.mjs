@@ -8,7 +8,7 @@ const { default: App } = loadSource(resolve(repository, "src/App.tsx"));
 const widths = [768, 1200, 1672];
 const fonts = ["fonts/Onest-latin-variable.woff2", "fonts/bricolage/BricolageGrotesque-latin-variable.woff2"];
 
-function file(directory, path) { return readFileSync(resolve(repository, directory, path)); }
+function file(...path) { return readFileSync(resolve(repository, ...path)); }
 
 function webpDimensions(asset) {
   assert.equal(asset.toString("ascii", 0, 4), "RIFF");
@@ -70,16 +70,17 @@ test("all three lighting plates align at every responsive width, remain distinct
   }
 });
 
-test("the movable coupe is a separately transparent and lightweight WebP", () => {
-  const path = "studio/coupe.webp";
-  const source = file("public", path);
-  assert.deepEqual(webpDimensions(source), [512, 256]);
-  const type = source.toString("ascii", 12, 16);
-  const alpha = type === "VP8X" ? Boolean(source[20] & 0x10)
-    : type === "VP8L" && Boolean(source.readUInt32LE(21) & 0x10000000);
-  assert.ok(alpha, "the car has transparency so the shaped road is visible behind it");
-  assert.ok(source.length < 64 * 1024);
-  assert.deepEqual(file("dist", path), source);
+test("the room car loads a real geometry renderer, not a moving bitmap", () => {
+  const source = file("src","components","StudioCircuit.tsx").toString();
+  assert.match(source, /import\("\.\.\/lib\/studio3d"\)/);
+  assert.match(source, /mountFloor\(surface\)/);
+  assert.doesNotMatch(source + file("src","components","workshop.css"), /coupe\.webp/);
+  for (const [image,w,h] of [["portrait",740,740],["highland",1050,700]]) {
+    const path = "studio/" + image + ".webp";
+    assert.deepEqual(webpDimensions(file("public",path)), [w,h]);
+    assert.ok(file("public",path).length < 180*1024);
+    assert.deepEqual(file("public",path),file("dist",path));
+  }
 });
 
 test("self-hosted WOFF2 fonts are real, smaller, licensed and used before the original TTF fallbacks", () => {

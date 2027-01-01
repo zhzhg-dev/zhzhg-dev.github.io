@@ -84,7 +84,8 @@ test("the illustrated introduction preserves current personal facts and one mean
   assert.match(hero, /fetchPriority="high"|fetchpriority="high"/);
   assert.match(hero, /alt="[^"]*(?:workspace|studio)[^"]*"/i);
   assert.doesNotMatch(hero, /loading="lazy"/);
-  assert.doesNotMatch(html, /<canvas\b|<iframe\b|<video\b/);
+  assert.equal(elements(hero, "canvas").length, 1);
+  assert.doesNotMatch(html, /<iframe\b|<video\b/);
   assert.match(html, /<aside\b[^>]*aria-label="Workspace detail"[^>]*hidden=""/);
 });
 
@@ -93,9 +94,9 @@ test("entering the studio loads only its default lighting without preloading the
   const images = html.match(/<(?:link|source|img)\b[^>]*>/gi).join("\n");
   assert.match(images, /\/studio\/room-day-1672\.webp/);
   assert.doesNotMatch(images, /\/studio\/room-(?:blue|gold)-|grant-cozy-studio-v2/);
-  const assets = ["room-day-1672.webp", "coupe.webp"];
+  const assets = ["room-day-1672.webp"];
   const bytes = assets.reduce((sum, file) => sum + readFileSync(resolve(repository, "public/studio", file)).length, 0);
-  assert.ok(bytes < 300 * 1024, "the largest daylight scene and the interactive coupe stay under 300 KiB");
+  assert.ok(bytes < 190 * 1024, "the largest daylight plate stays under 190 KiB");
 });
 
 test("studio colour choices are user-triggered, mutually exclusive and do not interrupt a workspace note", () => {
@@ -143,7 +144,7 @@ test("studio colour choices are user-triggered, mutually exclusive and do not in
   assert.doesNotMatch(source, /localStorage|sessionStorage|\bsetInterval\s*\(|\bfetch\s*\(/);
 });
 
-test("the track button and the coupe open the same live route; all three views stay in sync", () => {
+test("the coupe opens a dedicated garage; the adjustable bend, car and monitor stay in sync", () => {
   let reduced = false;
   let next = 0;
   const frames = new Map();
@@ -202,6 +203,12 @@ test("the track button and the coupe open the same live route; all three views s
       state().board.onBack();
       assert.equal(frame(7000), undefined);
       state().car.onOpen();
+      const garage = nodes(studio.render()).find(item => item.type?.name === "Garage");
+      assert.ok(garage);
+      garage.props.onPaint("#428070");
+      assert.equal(state().car.paint,"#428070");
+      garage.props.onExit();
+      state().trigger.onClick();
       reduced = true;
       state().board.onRun();
       state();

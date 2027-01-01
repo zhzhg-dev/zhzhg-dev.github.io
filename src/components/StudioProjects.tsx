@@ -7,6 +7,15 @@ import { ProjectCover } from "./ProjectCover";
 import { StudioToolkit } from "./StudioToolkit";
 import "./studio-projects.css";
 
+const topics = ["all", "apps", "simulation", "ml"] as const;
+type Topic = typeof topics[number];
+
+function topicOf(slug: string): Exclude<Topic, "all"> {
+  if (slug === "learn-to-race" || slug === "nz-electricity-forecasting") return "ml";
+  if (slug === "explainlab" || slug === "rumour-propagation") return "simulation";
+  return "apps";
+}
+
 function projectFromHash(projects: Project[]) {
   if (typeof window === "undefined") return null;
   try {
@@ -50,6 +59,14 @@ export function StudioProjects({ projects }: { projects: Project[] }) {
   const { language, t } = useLanguage();
   const localizedProjects = useMemo(() => localizeProjects(projects, language), [projects, language]);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(() => projectFromHash(projects));
+  const [topic, setTopic] = useState<Topic>("all");
+  const [indexView, setIndexView] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.("(max-width: 600px)").matches);
+  const labels = {
+    all: t("All", "全部"),
+    apps: t("Apps", "应用"),
+    simulation: t("Simulations", "仿真"),
+    ml: t("Machine learning", "机器学习"),
+  };
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const triggerRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -61,8 +78,10 @@ export function StudioProjects({ projects }: { projects: Project[] }) {
   const descriptionId = useId();
   const dialogId = `${titleId}-case`;
   const selectedProject = localizedProjects.find(project => project.slug === selectedSlug);
-  const spotlight = localizedProjects.find(project => project.slug === "folio");
-  const gallery = localizedProjects.filter(project => project !== spotlight);
+  const visible = localizedProjects.filter(project => topic === "all" || topicOf(project.slug) === topic);
+  const spotlight = visible.find(project => project.slug === "folio");
+  const gallery = visible.filter(project => project !== spotlight);
+  const selectedIndex = visible.findIndex(project => project.slug === selectedSlug);
 
   useEffect(() => {
     const restore = () => {
@@ -79,7 +98,11 @@ export function StudioProjects({ projects }: { projects: Project[] }) {
         }
       }
       const slug = projectFromHash(projects);
-      if (slug) returnFocusRef.current = triggerRefs.current.get(slug) ?? null;
+      if (slug) {
+        // A forwarded link may refer to a case outside the current collection.
+        setTopic(previous => previous === topicOf(slug) ? previous : "all");
+        returnFocusRef.current = triggerRefs.current.get(slug) ?? null;
+      }
       setSelectedSlug(slug);
     };
     window.addEventListener("hashchange", restore);
@@ -146,6 +169,17 @@ export function StudioProjects({ projects }: { projects: Project[] }) {
     setSelectedSlug(null);
   }
 
+  function turnPage(direction: 1 | -1) {
+    const next = visible[(selectedIndex + direction + visible.length) % visible.length];
+    const entry = window.history.state?.grantPortfolioCase;
+    const owned = historyOwnerRef.current !== null && entry?.owner === historyOwnerRef.current &&
+      entry?.slug === selectedSlug && entry?.base === caseBase();
+    // One browser history entry per visit, even when leafing through the collection.
+    caseAddress(next.slug, "replace", owned ? { ...entry, slug: next.slug } : undefined);
+    returnFocusRef.current = triggerRefs.current.get(next.slug) ?? null;
+    setSelectedSlug(next.slug);
+  }
+
   function closeOnBackdrop(event: MouseEvent<HTMLDialogElement>) {
     if (event.target !== event.currentTarget) return;
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -163,7 +197,9 @@ export function StudioProjects({ projects }: { projects: Project[] }) {
 
   function renderCaseTrigger(project: Project, fullScreenshot = false) {
     const stickerId = `${project.slug}-project-type`;
-    return <div className="studio-project-card__media">
+    const position = visible.indexOf(project);
+    const shelfSpan = (columns: number) => position % columns === 0 ? Math.min(columns, visible.length - position) : 0;
+    return <div className="studio-project-card__media" data-wide={shelfSpan(3)} data-medium={shelfSpan(2)}>
       <button className={`studio-project-card__cover${fullScreenshot ? " studio-project-card__cover--spotlight" : ""}`} type="button"
         ref={element => { if (element) triggerRefs.current.set(project.slug, element); else triggerRefs.current.delete(project.slug); }}
         aria-label={t(`View details: ${project.title}`, `查看详情：${project.title}`)} aria-describedby={stickerId}
@@ -177,15 +213,35 @@ export function StudioProjects({ projects }: { projects: Project[] }) {
     </div>;
   }
 
-  return <section className="studio-projects" id="top" aria-labelledby="studio-projects-title">
+  return <section className="studio-projects" id="top" aria-labelledby="studio-projects-title" data-view={indexView ? "index" : "shelf"}>
     <header className="studio-projects__heading"><p className="studio-projects__label">{t("Selected", "认真做过的事")}</p><h1 id="studio-projects-title">{t("Projects", "项目与探索")}</h1><p className="studio-projects__hint">{t("AI products, systems experiments, and research.", "从 AI 产品到系统实验与研究。")}</p></header>
+    <div className="collection-controls">
+      <div className="collection-topics" role="group" aria-label={t("Filter by topic", "筛选方向")}>
+        {topics.map(key => {
+          const count = key === "all" ? projects.length : projects.filter(project => topicOf(project.slug) === key).length;
+          return count > 0 && <button key={key} type="button" aria-pressed={topic === key} aria-controls="collection" onClick={() => setTopic(key)}>
+            {labels[key]}<span>{count}</span>
+          </button>;
+        })}
+      </div>
+      <div className="collection-views" role="group" aria-label={t("Project layout", "项目视图")}>
+        <button type="button" aria-pressed={!indexView} onClick={() => setIndexView(false)} aria-label={t("Shelf", "陈列")} title={t("Shelf", "陈列")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h20M4 17V6h4v11zm6 0V3h4v14zm9 0L16 7l3-1 3 10z"/></svg>
+          <span>{t("Shelf", "陈列")}</span>
+        </button>
+        <button type="button" aria-pressed={indexView} onClick={() => setIndexView(true)} aria-label={t("Index", "索引")} title={t("Index", "索引")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2m4 0h12M3 12h2m4 0h12M3 18h2m4 0h12"/></svg>
+          <span>{t("Index", "索引")}</span>
+        </button>
+      </div>
+      <p className="collection-announcement" role="status">{t(`${visible.length} projects: ${labels[topic]}`, `${labels[topic]}：${visible.length} 个项目`)}</p>
+    </div>
+    <div className="collection" id="collection">
     {spotlight && <article className="studio-project-card studio-project-card--folio studio-project-card--spotlight" id={spotlight.slug} aria-labelledby={`${spotlight.slug}-title`}>
       {renderCaseTrigger(spotlight, true)}
       <div className="studio-spotlight__copy">
-        <p className="studio-spotlight__eyebrow">{t("Featured case", "精选案例")}</p>
         <h2 id={`${spotlight.slug}-title`} translate="no">{spotlight.title}</h2>
-        <p className="studio-spotlight__summary">{spotlight.cardSummary}</p>
-        {spotlight.decision && <p className="studio-spotlight__decision">{spotlight.decision}</p>}
+        <p className="studio-project-card__subtitle">{spotlight.cardSummary}</p>
         <div className="studio-spotlight__actions">
           <p className="studio-spotlight__status">{spotlight.status}</p>
           <ProjectLinks project={spotlight} />
@@ -203,11 +259,20 @@ export function StudioProjects({ projects }: { projects: Project[] }) {
         </article>)}
       </div>
     </section>}
+    </div>
     <StudioToolkit />
     <dialog className="studio-case" ref={dialogRef} id={dialogId} aria-labelledby={titleId} aria-describedby={selectedProject ? descriptionId : undefined} onCancel={event => { event.preventDefault(); closeCase(); }} onClose={() => { if (selectedSlug && !dialogRef.current?.open) closeCase(); }} onClick={closeOnBackdrop} onKeyDown={keepFocusInside}>
-      <div className="studio-case__header"><p>{selectedProject?.status ?? t("Project details", "项目详情")}</p><div className="studio-dialog-actions"><LanguageSwitch /><button ref={closeRef} type="button" className="studio-case__close" onClick={closeCase}><span aria-hidden="true">×</span>{t("Close case study", "关闭项目详情")}</button></div></div>
+      <div className="studio-case__header">
+        {selectedProject && visible.length > 1 && <div className="case-paging">
+          <button type="button" aria-label={t("Previous project", "上一项")} onClick={() => turnPage(-1)}>←</button>
+          <span aria-live="polite">{selectedIndex + 1} / {visible.length}</span>
+          <button type="button" aria-label={t("Next project", "下一项")} onClick={() => turnPage(1)}>→</button>
+        </div>}
+        <div className="studio-dialog-actions"><LanguageSwitch /><button ref={closeRef} type="button" className="studio-case__close" aria-label={t("Close case study", "关闭项目详情")} onClick={closeCase}><span aria-hidden="true">×</span><span>{t("Close case study", "关闭项目详情")}</span></button></div>
+      </div>
       {selectedProject ? <>
         <div className="studio-case__intro">
+          <p className="studio-case__status">{selectedProject.status}</p>
           <h2 id={titleId} translate="no">{selectedProject.title}</h2>
           <ProjectClassification project={selectedProject} />
           <p className="studio-case__summary" id={descriptionId}>{selectedProject.shortDescription ?? selectedProject.description}</p>

@@ -12,12 +12,13 @@ function openingTag(markup) { return markup.slice(0, markup.indexOf(">") + 1); }
 function isOpen(markup) { return /\sopen(?:\s|=|>)/.test(openingTag(markup)); }
 function section(html, id) { return elements(html, "section").find(item => item["aria-labelledby"] === id); }
 
-test("the personal display uses readable personal context without a second decorative image or project catalogue", () => {
+test("the personal display uses readable personal context with one illustrated portrait or project catalogue", () => {
   const html = renderAt(App, { page: "home" });
   const introduction = elements(html, "section").find(item => item.id === "studio-about");
   assert.ok(introduction);
   assert.equal(elements(introduction.markup, "h2").length, 1);
-  assert.doesNotMatch(introduction.markup, /<img\b|study-notebook|<canvas\b|<iframe\b/);
+  assert.match(introduction.markup, /<img\b[^>]*portrait\.webp[^>]*loading="lazy"/);
+  assert.doesNotMatch(introduction.markup, /study-notebook|<canvas\b|<iframe\b/);
   for (const fact of ["Master of Information Technology", "University of Auckland"]) assert.ok(introduction.text.includes(fact));
   assert.match(introduction.text, /mathematics/i);
   assert.doesNotMatch(introduction.text, /currently (?:am |working as )?a graduate teaching assistant|and Graduate Teaching Assistant at/i);

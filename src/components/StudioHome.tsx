@@ -1,4 +1,5 @@
 import { Circuit, Dashboard } from "./StudioCircuit";
+import { Garage } from "./Garage";
 import { TrackBoard } from "./TrackBoard";
 import { progressAt, simulateTurn } from "../lib/track";
 import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
@@ -20,6 +21,8 @@ export function StudioHome() {
   const titleId = useId();
   const noteId = useId();
   const whiteboardId = useId();
+  const [garage,setGarage] = useState(false);
+  const [paint,setPaint] = useState("#fc8618");
   const [selected, setSelected] = useState<StudioSpot | null>(null);
   const [whiteboardOpen, setWhiteboardOpen] = useState(false);
   const [light, setLight] = useState<"day" | "gold" | "blue">("day");
@@ -117,13 +120,21 @@ export function StudioHome() {
         <h1 id={titleId} translate="no" lang="en" aria-label="Grant">Grant<span className="studio-name-stop">.</span></h1>
         <p className="studio-role">{t("Game AI Product Management", "游戏 AI 产品管理")}</p>
         <p className="studio-intro__copy">{t("I test how AI plays and build tools for game developers.", "我研究 AI 怎么玩游戏，也为游戏开发者做工具。")}</p>
+        <div className="drive-options">
+          <button type="button" className="open-garage" aria-haspopup="dialog" onClick={()=>setGarage(true)}>
+            <svg viewBox="0 0 30 24" width="28" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m4 11 3-6q1-2 3-2h10q2 0 3 2l3 6M3 10h24q1.5 0 1.5 3v5H1.5v-5q0-3 1.5-3Zm2 9v2h3v-2m14 0v2h3v-2M6 14h2m14 0h2M13 15h4"/>
+            </svg>
+            {t("3D garage","三维车库")}
+          </button>
         <button type="button" className="try-track" ref={start} onClick={() => toggleTrack(true)} aria-controls={trackId} aria-expanded={track}>
           <svg viewBox="0 0 36 25" width="35" height="24" aria-hidden="true">
             <path d="M4 20Q11 2 17 14T32 5" stroke="currentColor" fill="none" strokeWidth="2.2"/>
             <circle cx="4" cy="20" r="3.5" fill="#6d7840"/><circle cx="32" cy="5" r="4" fill="#ee850b"/>
           </svg>
-          {t("Try the track", "试试赛道")}
+          {t("Bend lab", "弯道实验")}
         </button>
+        </div>
       </div>
       <div id={trackId} className="room-editor" ref={board} hidden={!track}>
         {track && <TrackBoard bend={bend} phase={phase} progress={progress} onBend={adjust}
@@ -144,7 +155,7 @@ export function StudioHome() {
               sizes="(max-width: 760px) 162vw, 100vw"
               onLoad={event => { event.currentTarget.dataset.ready = "true"; }} />
           ))}
-          <Circuit bend={bend} position={track ? progress : .16} active={track} onOpen={() => toggleTrack(true)} />
+          <Circuit bend={bend} position={track ? progress : .16} active={track} light={light} paint={paint} onOpen={() => setGarage(true)} />
           {track && <Dashboard bend={bend} progress={progress} />}
           <div className="studio-hotspots" role="group" aria-label={t("Explore my illustrated workspace", "逛逛我的插画工作室")} hidden={track}>
             {spots.map(item => <button key={item.id} className={`studio-hotspot studio-hotspot--${item.id}`} type="button"
@@ -195,15 +206,18 @@ export function StudioHome() {
         </div>
       </div>
     </section>
-    <div className="room-extras">
+    <nav className="room-extras" aria-label={t("In the studio","工作室导览")}>
+      <a href="#studio-about">{t("About me", "关于我")} ↓</a>
+      <a href="#questions">{t("Explorations", "探索笔记")} ↓</a>
+      <a href="#handbook">{t("Background", "经历手册")} ↓</a>
       <button className="studio-intro__experiment" type="button" aria-haspopup="dialog" aria-expanded={whiteboardOpen} aria-controls={whiteboardId} onClick={event => openWhiteboard(event.currentTarget)}>
         {t("Try the whiteboard", "试试白板实验")}
       </button>
-      <a href="#studio-about">{t("About me", "关于我")} ↓</a>
-    </div>
+    </nav>
 
     <WhiteboardExperiment id={whiteboardId} open={whiteboardOpen} onClose={() => setWhiteboardOpen(false)} returnFocusRef={whiteboardTriggerRef} />
 
+    {garage && <Garage paint={paint} light={light} onPaint={setPaint} onExit={()=>setGarage(false)} />}
     <StudioAbout />
   </div>;
 }

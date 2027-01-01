@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { StudioHome } from "./components/StudioHome";
+import { PostOffice } from "./components/PostOffice";
 import { StudioProjects } from "./components/StudioProjects";
 import { StudioBackground } from "./components/StudioBackground";
 import { navigation, profile, projects } from "./data/profile";
@@ -54,22 +55,15 @@ function ExperiencePage() {
   </>;
 }
 
-function ContactPage() {
-  const { t } = useLanguage();
-  return <section className="studio-contact-page" id="top" aria-labelledby="contact-page-title">
-    <div className="studio-contact-page__intro"><p className="studio-page-label">{t("The door is open.", "随时欢迎。")}</p><h1 id="contact-page-title">{t("Say hello.", "聊聊吧。")}</h1><p>{t("Tried one of my projects? Tell me what worked, what surprised you, or where it fell short.", "试过我的某个项目吗？哪里好用，哪里让你意外，哪一步没走通，我都想听听。")}</p></div>
-    <div className="studio-contact-options">
-      <a className="studio-contact-option studio-contact-option--linkedin" href={profile.linkedin} target="_blank" rel="noreferrer"><span>{t("A conversation", "从交流开始")}</span><h2 translate="no">LinkedIn</h2><p>{t("The best place to say hello.", "找我聊聊，来这里就好。")}</p><span className="studio-contact-option__arrow" aria-hidden="true">↗</span></a>
-      <a className="studio-contact-option studio-contact-option--github" href={profile.github} target="_blank" rel="noreferrer"><span>{t("Code & experiments", "代码与实验")}</span><h2 translate="no">GitHub</h2><p>{t("Explore the work behind the scenes.", "看看项目背后的实现。")}</p><span className="studio-contact-option__arrow" aria-hidden="true">↗</span></a>
-    </div>
-    <section className="studio-conversations" aria-labelledby="conversation-title"><h2 id="conversation-title">{t("A few good starting points.", "我们可以聊这些。")}</h2><ul><li>{t("Making AI research tools more useful—and easier to question.", "让 AI 研究工具更好用，也更经得起追问。")}</li><li>{t("Comparing approaches to game AI, simulation, or model evaluation.", "游戏 AI、仿真，以及如何公平地评价一个模型。")}</li><li>{t("Exchanging notes on a project, a technical decision, or teaching.", "交流项目思路、技术取舍，或教学中的小发现。")}</li></ul></section>
-    <div className="studio-contact-note"><p>{t("Based in Auckland, New Zealand.", "目前在新西兰奥克兰。")}</p><p>{t("If you have a question about a project, send me its name or a link. I’ll know where to start.", "如果是项目上的问题，把项目名或链接一起发给我，我们就能从具体的地方聊起。")}</p></div>
-  </section>;
-}
-
 function ContactPanel() {
   const { t, href } = useLanguage();
-  return <section className="contact section-shell" aria-labelledby="contact-title"><div className="contact-intro"><p>{t("There’s always room for a good conversation.", "好想法，往往从一次聊天开始。")}</p><h2 id="contact-title">{t("Let’s compare notes.", "来交换想法吧。")}</h2></div><div className="contact-actions"><a href={href("/contact/")}>{t("Say hello", "打个招呼")}<span aria-hidden="true">↗</span></a></div></section>;
+  return <section className="studio-signoff" aria-labelledby="contact-title">
+    <div><h2 id="contact-title">{t("Let’s compare notes.","来交换想法吧。")}</h2>
+      <p>{t("Tell me what you tried, where it broke, or what you’d build next.","聊聊你试过的玩法、卡住的地方，或下一个想做的东西。")}</p>
+      <a href={href("/contact/")}>{t("Say hello", "打个招呼")}<span aria-hidden="true"> ↗</span></a>
+    </div>
+    <div aria-hidden="true" className="signoff-art"/>
+  </section>;
 }
 
 function Footer() {
@@ -96,7 +90,7 @@ function App({ page }: { page: PageName }) {
     <a className="skip-link" href="#main-content">{t("Skip to content", "跳至正文")}</a>
     <Header page={page} />
     <main id="main-content" tabIndex={-1} className={`page-${page}`}>
-      {page === "home" ? <><StudioHome /><StudioBackground compact /></> : page === "experience" ? <ExperiencePage /> : page === "projects" ? <StudioProjects projects={projects} /> : <ContactPage />}
+      {page === "home" ? <><StudioHome /><StudioBackground compact /></> : page === "experience" ? <ExperiencePage /> : page === "projects" ? <StudioProjects projects={projects} /> : <PostOffice />}
       {page !== "contact" && <ContactPanel />}
     </main>
     <Footer />
