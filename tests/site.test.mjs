@@ -4,37 +4,44 @@ import { resolve } from "node:path";
 import test from "node:test";
 import { attributes, elements, loadSource, renderAt, repository } from "./support/source-harness.mjs";
 
-const pages = await Promise.all(["", "experience/", "projects/", "contact/"].map(async path => ({
+const pages = await Promise.all(["", "experience/", "projects/", "campus/", "contact/", "resume/"].map(async path => ({
   path: `/${path}`,
   html: await readFile(new URL(`../dist/${path}index.html`, import.meta.url), "utf8"),
 })));
 const dataSource = await readFile(new URL("../src/data/profile.ts", import.meta.url), "utf8");
-const { experience, projects } = loadSource(resolve(repository, "src/data/profile.ts"));
+const { experience, projects, navigation } = loadSource(resolve(repository, "src/data/profile.ts"));
 const { StudioHome } = loadSource(resolve(repository, "src/components/StudioHome.tsx"));
 const workflow = await readFile(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
 
-test("production emits About, Projects and Contact plus the compatible Experience address", () => {
+test("production emits the five primary destinations and the printable résumé", async () => {
+  const sitemap = await readFile(new URL("../dist/sitemap.xml", import.meta.url), "utf8");
   for (const { path, html } of pages) {
     const page = path === "/" ? "home" : path.split("/")[1];
     assert.match(html, new RegExp(`data-page="${page}"`));
     assert.match(html, /<title>[^<]*Grant[^<]*<\/title>/);
+    assert.ok(sitemap.includes(`<loc>https://zhzhg-dev.github.io${path}</loc>`));
+    const fallback = elements(html, "noscript")[0];
+    assert.ok(fallback, `provide a fallback on ${path}`);
+    const fallbackLinks = elements(fallback.markup, "a").map(link => link.href);
+    for (const destination of pages) assert.ok(fallbackLinks.includes(destination.path), destination.path);
     if (page !== "home") {
-      const title = { experience: "Experience", projects: "Projects", contact: "Contact" }[page];
+      const title = { experience: "Experience", projects: "Projects", campus: "Campus", contact: "Contact", resume: "Résumé" }[page];
       assert.match(html, new RegExp(`${title} \\| Grant`));
       assert.match(html, new RegExp(`name="twitter:title" content="${title} \\| Grant"`));
     }
   }
-  assert.match(pages.find(page => page.path === "/projects/").html, /property="og:description" content="Explore Folio, ExplainLab/);
+  assert.match(pages.find(page => page.path === "/projects/").html, /property="og:description" content="Explore EvoVox, L2R and PeakWindow/);
 });
 
-test("the three primary tabs use real standalone page addresses", () => {
-  for (const [label, href] of [["About", "/"], ["Projects", "/projects/"], ["Contact", "/contact/"]]) {
-    assert.ok(dataSource.includes(`label: "${label}"`));
-    assert.ok(dataSource.includes(`href: "${href}"`));
-  }
-  const navigation = dataSource.slice(dataSource.indexOf("export const navigation"), dataSource.indexOf("export const experience"));
-  assert.equal((navigation.match(/label:/g) || []).length, 3);
-  assert.doesNotMatch(navigation, /label: "Experience"|href: "#(?:skills|education|community)"/);
+test("the five primary tabs use standalone page addresses with a separate résumé action", () => {
+  assert.deepEqual(navigation.map(({ label, href, page }) => [label, href, page]), [
+    ["Home", "/", "home"],
+    ["Experience", "/experience/", "experience"],
+    ["Projects", "/projects/", "projects"],
+    ["Campus", "/campus/", "campus"],
+    ["Contact", "/contact/", "contact"],
+  ]);
+  assert.deepEqual([...navigation.map(item => item.href), "/resume/"], pages.map(page => page.path));
 });
 
 test("projects retain real cover assets and verified public destinations", () => {
@@ -46,6 +53,12 @@ test("projects retain real cover assets and verified public destinations", () =>
     "https://github.com/TipperChristopher/Group-4-COMPSCI760",
   ]) assert.ok(dataSource.includes(expected));
   for (const cover of ["l2r-training-diversity.png", "course-review.webp", "study-planner.webp", "rumour-simulation.webp", "nz-electricity-forecast.png", "folio.png", "explainlab-landscape.jpg"]) assert.ok(dataSource.includes(cover));
+  assert.equal(new Set(projects.map(project => project.slug)).size, 9);
+  for (const slug of ["evovox", "peakwindow"]) {
+    const project = projects.find(item => item.slug === slug);
+    assert.equal(project.cover, `/projects/${slug}.svg`);
+    assert.equal(project.liveUrl, undefined, "offline work should not be presented as an external service");
+  }
 });
 
 test("public profile and publication claims stay accurate", () => {
@@ -61,7 +74,8 @@ test("public profile and publication claims stay accurate", () => {
   assert.equal(internship.period, "16 Nov 2026 — Present");
   assert.equal(internship.role, "Game AI Product Management Intern");
   assert.deepEqual(experience.filter(role => role.status === "current"), [internship]);
-  assert.equal(internship.story, undefined, "only role scope is public; no invented STAR outcome");
+  assert.match(internship.summary, /AI agent for game designers/i);
+  assert.equal(internship.story, undefined, "the public contribution case does not invent a STAR outcome");
   assert.doesNotMatch(internship.summary + (internship.scope ?? ""), /\d+(?:\.\d+)?\s*(?:%|users|players)|launched|shipped|boosted|increased by/i);
   assert.doesNotMatch(JSON.stringify(experience), /scheduled to start|scheduled end|incoming|seeking (?:an? )?internship/i);
   const folio = dataSource.slice(dataSource.indexOf('slug: "folio"'), dataSource.indexOf('slug: "explainlab"'));
@@ -77,13 +91,14 @@ test("all page outputs retain canonical URLs and light browser metadata", () => 
   }
 });
 
-test("home previews introduce Grant’s field while Experience and structured data retain his role", () => {
+test("home and Experience previews introduce the game design agent while structured data retains the role", () => {
   for (const { path, html } of pages.filter(page => ["/", "/experience/"].includes(page.path))) {
     const metadata = [...html.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag));
     for (const name of ["description", "og:description", "twitter:description"]) {
       const value = metadata.find(meta => (meta.name ?? meta.property) === name)?.content;
-      if (path === "/") assert.doesNotMatch(value, /Tencent|LIGHTSPEED|\bintern(?:ship)?\b/i, name);
-      else assert.match(value, /Tencent/i, name);
+      assert.match(value, /Tencent.*LIGHTSPEED STUDIOS/i, name);
+      assert.match(value, /AI agents?/i, name);
+      if (path === "/") assert.doesNotMatch(value, /\bintern(?:ship)?\b/i, name);
       assert.match(value, /game AI/i);
       assert.doesNotMatch(value, /incoming|scheduled|building and teaching in Auckland/i);
     }
@@ -91,7 +106,8 @@ test("home previews introduce Grant’s field while Experience and structured da
   const fallback = elements(pages[0].html, "noscript")[0];
   assert.ok(fallback);
   assert.match(fallback.text, /game AI product management/i);
-  assert.doesNotMatch(fallback.text, /Tencent|LIGHTSPEED|\bintern(?:ship)?\b/i);
+  assert.match(fallback.text, /Tencent.*LIGHTSPEED STUDIOS/i);
+  assert.doesNotMatch(fallback.text, /\bintern(?:ship)?\b/i);
   const schema = JSON.parse(pages[0].html.match(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)[1]);
   assert.equal(schema["@type"], "Person");
   assert.equal(schema.jobTitle, experience.find(role => role.status === "current").role);
@@ -99,7 +115,7 @@ test("home previews introduce Grant’s field while Experience and structured da
   assert.match(schema.worksFor.parentOrganization.name, /Tencent/i);
 });
 
-test("only About preloads the exact responsive hero candidate the browser will use", () => {
+test("only Home preloads the exact responsive hero candidate the browser will use", () => {
   const picture = elements(renderAt(StudioHome), "picture")[0];
   const source = attributes(picture.markup.match(/<source\b[^>]*>/)[0]);
   for (const { path, html } of pages) {
@@ -131,6 +147,7 @@ test("production includes every required local image, font and license", async (
     "favicon.svg", "og.png", "robots.txt", "sitemap.xml", ".nojekyll",
     "projects/autonomous-racing.webp", "projects/l2r-training-diversity.png", "projects/course-review.webp", "projects/study-planner.webp", "projects/rumour-simulation.webp",
     "projects/nz-electricity-forecast.png", "projects/folio.png", "projects/explainlab-landscape.jpg",
+    "projects/evovox.svg", "projects/peakwindow.svg", "studio/study-notebook-v1.webp",
     "studio/portrait.webp", "studio/highland.webp", "studio/mailbox.webp",
     ...["day", "gold", "blue"].flatMap(light => [768, 1200, 1672].map(width => `studio/room-${light}-${width}.webp`)),
     "fonts/Onest-variable.ttf", "fonts/OFL.txt",

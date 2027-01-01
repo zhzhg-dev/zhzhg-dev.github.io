@@ -8,7 +8,7 @@ export default defineConfig({
     target: "es2022",
     sourcemap: true,
     rolldownOptions: {
-      input: ["index.html", "experience/index.html", "projects/index.html", "contact/index.html"],
+      input: ["index.html", "experience/index.html", "projects/index.html", "campus/index.html", "resume/index.html", "contact/index.html"],
     },
   },
 });

@@ -101,7 +101,7 @@ test("self-hosted WOFF2 fonts are real, smaller, licensed and used before the or
     assert.match(file("public", license).toString(), /SIL OPEN FONT LICENSE/i);
     assert.deepEqual(file("dist", license), file("public", license));
   }
-  for (const route of ["", "projects/", "experience/", "contact/"]) {
+  for (const route of ["", "projects/", "experience/", "campus/", "resume/", "contact/"]) {
     const html = file("dist", `${route}index.html`).toString();
     const preloads = [...html.matchAll(/<link\b[^>]*>/g)].map(([tag]) => ({ ...attributes(tag), markup: tag })).filter(link => link.rel === "preload" && link.as === "font");
     assert.equal(preloads.length, 2);
@@ -119,7 +119,7 @@ test("all public page previews share the actual 1200×630 studio artwork and des
   assert.equal(image.readUInt32BE(16), 1200);
   assert.equal(image.readUInt32BE(20), 630);
   assert.deepEqual(file("dist", "og-grant-studio-track.png"), image);
-  for (const route of ["", "projects/", "experience/", "contact/"]) {
+  for (const route of ["", "projects/", "experience/", "campus/", "resume/", "contact/"]) {
     const html = file("dist", `${route}index.html`).toString();
     const metadata = [...html.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag));
     const value = key => metadata.find(meta => meta.property === key || meta.name === key)?.content;

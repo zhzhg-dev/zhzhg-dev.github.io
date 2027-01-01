@@ -13,36 +13,16 @@ function primaryNavigation(html) {
   return elements(html, "nav").find(nav => nav["aria-label"] === "Primary navigation");
 }
 
-function assertPersonalBackground(html, { complete = true } = {}) {
-  const text = plainText(html);
-  for (const role of data.experience) {
-    const facts = [role.role, role.organisation, role.period, role.summary];
-    if (complete) facts.push(...[role.scope, ...Object.values(role.story ?? {})].filter(Boolean));
-    for (const fact of facts) assert.ok(text.includes(fact), `preserve ${fact}`);
-  }
-  for (const item of data.education) {
-    for (const fact of [item.degree, item.institution, item.period, item.detail, ...(item.honours ?? []), ...item.courseGroups.flatMap(group => [group.label, ...group.courses])].filter(Boolean)) assert.ok(text.includes(fact));
-  }
-  const { distinction, recognition, entries } = data.community;
-  assert.ok(text.includes(distinction));
-  assert.ok(text.includes(recognition));
-  for (const entry of entries) {
-    for (const fact of [entry.title, entry.organisation, entry.period, entry.description, entry.contribution].filter(Boolean)) assert.ok(text.includes(fact));
-  }
-  for (const id of ["work-title", "education-title", "community-title"]) assert.ok(html.includes(`id="${id}"`));
-  assert.doesNotMatch(html, /toolkit-title|studio-toolkit__group/);
-}
-
-test("all routes expose the same three real tabs, exactly one active tab and one primary heading", () => {
-  for (const page of ["home", "projects", "contact", "experience"]) {
+test("all routes expose the same five real tabs, exactly one active tab and one primary heading", () => {
+  for (const page of ["home", "projects", "contact", "experience", "campus", "resume"]) {
     const html = renderAt(App, { page });
     const nav = primaryNavigation(html);
     assert.ok(nav);
     const links = elements(nav.markup, "a");
-    assert.deepEqual(links.map(link => [link.text, link.href]), [["About", "/"], ["Projects", "/projects/"], ["Contact", "/contact/"]]);
-    const selected = links.filter(link => link["aria-current"] === "page");
-    assert.equal(selected.length, 1);
-    assert.equal(selected[0].text, page === "projects" ? "Projects" : page === "contact" ? "Contact" : "About");
+    assert.deepEqual(links.map(link => [link.text, link.href]), [["Home", "/"], ["Experience", "/experience/"], ["Projects", "/projects/"], ["Campus", "/campus/"], ["Contact", "/contact/"]]);
+    const active = elements(html, "a").filter(link => link["aria-current"] === "page");
+    assert.equal(active.length, 1);
+    assert.equal(active[0].href, page === "home" ? "/" : "/"+page+"/");
     assert.equal(elements(html, "h1").length, 1);
     assert.match(html, /class="portfolio-shell studio-site"/);
     assert.match(html, /href="#main-content"/);
@@ -57,9 +37,9 @@ test("all routes expose the same three real tabs, exactly one active tab and one
     }
     assert.doesNotMatch(html, /Incoming|Open to internship|internship and graduate opportunities|Compare with the current website/i);
     const work = elements(html, "section").find(section => section["aria-labelledby"] === "work-title");
-    if (page === "home" || page === "experience") {
-      assert.ok(work, `${page} shows the active internship in its work history`);
-      const current = elements(work.markup, "li").filter(record => record.class?.split(" ").includes("background-work__entry--current"));
+    if (page === "experience") {
+      assert.ok(work);
+      const current = elements(work.markup, "article").filter(record => record.id === "tencent");
       assert.equal(current.length, 1);
       assert.match(current[0].text, /Tencent/i);
       assert.match(current[0].text, /Game AI Product Management Intern/i);
@@ -70,11 +50,10 @@ test("all routes expose the same three real tabs, exactly one active tab and one
   }
 });
 
-test("About introduces Grant and owns personal background without turning into a project catalogue", () => {
+test("The home studio leads with current work and routes to independent studies", () => {
   const html = renderAt(App, { page: "home" });
   const text = plainText(html);
-  assertPersonalBackground(html, { complete: false });
-  for (const fact of ["Grant", "Master of Information Technology", "Game AI Product Management Intern", "Graduate Teaching Assistant", "University of Auckland", "mathematics"]) assert.ok(text.toLowerCase().includes(fact.toLowerCase()));
+  for (const fact of ["Grant", "Tencent", "Game AI Product Management", "EvoVox", "L2R", "PeakWindow"]) assert.ok(text.includes(fact));
   assert.doesNotMatch(text, /Grant\s+Zhang/);
   assert.match(text, /game AI/i);
   const images = [...html.matchAll(/<img\b[^>]*>/g)].map(([tag]) => attributes(tag));
@@ -84,10 +63,10 @@ test("About introduces Grant and owns personal background without turning into a
   assert.equal(heroImages.length, 1);
   assert.equal(heroImages[0].src, "/studio/room-day-1672.webp");
   const contextualImages = images.filter(image => image.src !== heroImages[0].src);
-  assert.deepEqual(contextualImages.map(i=>i.src), ["/studio/portrait.webp"]);
+  assert.deepEqual(contextualImages.map(i=>i.src), ["/studio/portrait.webp", "/projects/evovox.svg", "/projects/autonomous-racing.webp", "/projects/peakwindow.svg"]);
   assert.equal(contextualImages[0].loading, "lazy");
   for (const project of projects) {
-    assert.ok(!images.some(image => image.src === project.cover), "the full project-cover gallery belongs on Projects");
+    if (!["evovox", "peakwindow"].includes(project.slug)) assert.ok(!images.some(image => image.src === project.cover), "the full project-cover gallery belongs on Projects");
     assert.ok(!text.includes(project.description), `${project.title} complete case stays on Projects`);
   }
   assert.doesNotMatch(html, /studio-projects__grid|studio-project-card__cover/);
@@ -99,27 +78,24 @@ test("About introduces Grant and owns personal background without turning into a
   assert.doesNotMatch(html, /<iframe\b|<video\b/);
 });
 
-test("the compatible Experience address preserves the complete background and selects About", () => {
-  const html = renderAt(App, { page: "experience" });
-  assertPersonalBackground(html);
-  assert.doesNotMatch(plainText(html), /Folio|ExplainLab|NZ Electricity Intelligence/);
-  assert.equal(elements(html, "dialog").length, 0);
-});
-
-test("About distinguishes personal research from employment without adding a navigation tab", () => {
-  const html = renderAt(App, { page: "home" });
-  const introduction = elements(html, "section").find(section => section.id === "studio-about");
-  const now = elements(html, "section").find(section => section["aria-labelledby"] === "studio-now-title");
-  assert.ok(introduction && now);
-  const personalText = plainText(html).toLowerCase();
-  for (const fact of ["cellular automata", "Folio", "ExplainLab", "COMPSCI 111", "Open Lab"]) assert.ok(personalText.includes(fact.toLowerCase()));
-  assert.match(now.text, /Folio/i);
-  assert.match(now.text, /L2R/i);
-  assert.ok(elements(now.markup, "a").some(link => link.href === "/projects/#folio"));
-  assert.ok(elements(now.markup, "a").some(link => link.href === "/projects/#learn-to-race"));
-  assert.equal(elements(primaryNavigation(html).markup, "a").length, 3);
-  assert.doesNotMatch(now.text, /Tencent|腾讯|LIGHTSPEED STUDIOS/i);
-  assert.doesNotMatch(introduction.markup + now.markup, /<dialog\b|<canvas\b|Incoming|seeking a role/i);
+test("Experience, Campus and Projects have separate responsibilities and bookmarks", () => {
+  const work = renderAt(App, { page: "experience" });
+  const campus = renderAt(App, { page: "campus" });
+  const projectsPage = renderAt(App, { page: "projects" });
+  for (const role of data.experience) {
+    assert.ok(plainText(work).includes(role.role));
+    assert.ok(!plainText(campus).includes(role.role));
+  }
+  for (const label of ["work-title","contributions","playground","teaching","newsroom"]) assert.ok(work.includes('id="'+label+'"'));
+  for (const label of ["education-title","community-title","honours","leadership"]) {
+    assert.ok(campus.includes('id="'+label+'"'));
+    assert.ok(!work.includes('id="'+label+'"'));
+  }
+  for (const {reportUrl} of data.community.entries) assert.ok(campus.includes(reportUrl));
+  assert.doesNotMatch(work + campus, /toolkit-title|studio-project-card/);
+  assert.match(projectsPage, /id="toolkit-title"/);
+  assert.doesNotMatch(plainText(work), /Folio|ExplainLab|NZ Electricity Intelligence/);
+  assert.equal(elements(work, "dialog").length, 0);
 });
 
 test("Contact has actual professional destinations and no invented address, form or project catalogue", () => {
@@ -138,20 +114,22 @@ test("Contact has actual professional destinations and no invented address, form
   assert.doesNotMatch(html, /<form\b|<input\b|mailto:|@gmail\.com|studio-project-card/);
 });
 
-test("Projects leads with a single Folio spotlight and six gallery covers, with accessible case triggers and external actions", () => {
+test("Projects leads with three interactive research pieces and six product/archive covers, with accessible case triggers and external actions", () => {
   const html = renderAt(App, { page: "projects" });
   const cards = elements(html, "article");
-  assert.equal(projects.length, 7);
+  assert.equal(projects.length, 9);
   assert.equal(cards.length, projects.length);
   const folio = cards.find(card => card.id === "folio");
   const grid = elements(html, "div").find(item => item.class === "studio-projects__grid");
-  assert.ok(folio?.class?.split(/\s+/).includes("studio-project-card--spotlight"));
-  assert.ok(grid, "the remaining projects share a gallery");
-  assert.ok(html.indexOf(folio.markup) < html.indexOf(grid.markup), "the spotlight is before, not part of, the gallery");
+  const lab = elements(html, "div").find(item => item.class === "research-display");
+  assert.deepEqual(elements(lab.markup,"article").map(item=>item.id), ["evovox","learn-to-race","peakwindow"]);
+  assert.equal(elements(lab.markup, "div").filter(item=>item.class === "study-instrument").length, 3);
+  assert.ok(grid && grid.markup.includes(folio.markup));
+  assert.ok(html.indexOf(lab.markup) < html.indexOf(grid.markup));
   const galleryTitle = elements(html, "h2").find(heading => heading.id === "project-gallery-title");
-  assert.equal(galleryTitle?.text, "More projects");
-  assert.ok(html.indexOf(galleryTitle.markup) < html.indexOf(grid.markup));
-  assert.deepEqual(elements(grid.markup, "article").map(card => card.id), projects.filter(project => project.slug !== "folio").map(project => project.slug));
+  assert.equal(galleryTitle?.text, "Products & engineering");
+  const galleries = elements(html,"div").filter(item=>item.class === "studio-projects__grid");
+  assert.deepEqual(galleries.map(g=>elements(g.markup,"article").map(c=>c.id)), [["folio","explainlab","nz-electricity-forecasting"],["course-review-system","svelte-study-planner","rumour-propagation"]]);
   assert.doesNotMatch(grid.markup, /studio-project-invite/);
   assert.equal(elements(html, "dialog").length, 1, "one native dialog hosts the selected case");
   const dialog = elements(html, "dialog")[0];
@@ -160,12 +138,12 @@ test("Projects leads with a single Folio spotlight and six gallery covers, with 
   assert.doesNotMatch(dialog.markup.slice(0, dialog.markup.indexOf(">") + 1), /\sopen(?:\s|=|>)/);
   for (const project of projects) {
     const card = cards.find(card => card.id === project.slug);
-    const spotlight = project.slug === "folio";
+    const spotlight = project.slug === "evovox";
     assert.ok(card, `${project.title} retains its deep-link identifier`);
     const heading = elements(card.markup, spotlight ? "h2" : "h3").find(item => item.id === card["aria-labelledby"]);
     assert.equal(heading?.text, project.title);
     assert.ok(card.text.includes(project.cardSummary), "the short card summary makes the project understandable before opening");
-    const buttons = elements(card.markup, "button");
+    const buttons = elements(card.markup, "button").filter(b=>b["aria-haspopup"]==="dialog");
     assert.equal(buttons.length, 1);
     const [button] = buttons;
     assert.equal(button.type, "button");
@@ -244,8 +222,8 @@ test("valid case hashes render the matching full evidence and malformed hashes l
   }
 });
 
-test("four structured cases expose complete, bounded evidence while compact fallbacks stay distinct", () => {
-  assert.deepEqual(projects.filter(project => project.caseStudy).map(project => project.slug), ["folio", "explainlab", "nz-electricity-forecasting", "learn-to-race"]);
+test("six structured cases expose complete, bounded evidence while compact fallbacks stay distinct", () => {
+  assert.deepEqual(projects.filter(project => project.caseStudy).map(project => project.slug), ["folio", "explainlab", "nz-electricity-forecasting", "learn-to-race", "evovox", "peakwindow"]);
   assert.deepEqual(projects.filter(project => project.featured).map(project => project.slug), ["folio", "explainlab", "nz-electricity-forecasting"]);
   for (const project of projects) {
     const html = renderAt(StudioProjects, { projects }, `https://zhzhg-dev.github.io/projects/#${project.slug}`);
@@ -342,6 +320,7 @@ function mountGallery() {
   const dialog = { open: false, showModal() { this.open = true; }, close() { this.open = false; } };
   function render() {
     const nodes = treeNodes(fixture.render());
+    for (const node of nodes.filter(n=>n.props.renderMedia)) nodes.push(...treeNodes(node.props.renderMedia()));
     for (const node of nodes) {
       if (node.type === "dialog") node.props.ref.current = dialog;
       else if (node.type === "button" && node.props.className === "studio-case__close") node.props.ref.current = { focus() { focus.push("close"); } };

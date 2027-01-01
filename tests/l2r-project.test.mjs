@@ -17,7 +17,7 @@ function l2r() {
 
 test("L2R updates its existing project and deep link with a completed research milestone and team source", () => {
   const project = l2r();
-  assert.equal(projects.length, 7);
+  assert.equal(projects.length, 9);
   assert.match(project.title, /L2R/);
   assert.equal(project.status, "Research milestone complete");
   assert.equal(project.sourceUrl, sourceUrl);

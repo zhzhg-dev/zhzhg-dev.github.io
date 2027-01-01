@@ -18,11 +18,11 @@ test("the compact collection and shelf preserve project filters and project iden
     assert.equal(fixture.render().props["data-view"], "index");
     assert.deepEqual(cards(), ["folio", "course-review-system", "svelte-study-planner"]);
     filter("Simulations");
-    assert.deepEqual(cards(), ["explainlab", "rumour-propagation"]);
+    assert.deepEqual(cards(), ["evovox", "explainlab", "rumour-propagation"]);
     filter("Machine learning");
-    assert.deepEqual(cards(), ["nz-electricity-forecasting", "learn-to-race"]);
+    assert.deepEqual(cards(), ["learn-to-race", "peakwindow", "nz-electricity-forecasting"]);
     filter("All");
-    assert.deepEqual(cards(), projects.map(project => project.slug));
+    assert.deepEqual(cards(), ["evovox", "learn-to-race", "peakwindow", "folio", "explainlab", "nz-electricity-forecasting", "course-review-system", "svelte-study-planner", "rumour-propagation"]);
   } finally { fixture.dispose(); }
 });
 
@@ -42,13 +42,15 @@ test("paging within the filtered set replaces the current case rather than trapp
     const nodes = () => treeNodes(fixture.render());
     const click = label => nodes().find(node => node.props["aria-label"] === label).props.onClick({ currentTarget: {} });
     try {
+      assert.equal(fixture.render().props["data-view"], "shelf");
+      nodes().find(node => node.props["aria-label"] === "Index").props.onClick();
       assert.equal(fixture.render().props["data-view"], "index");
       nodes().find(node => node.props["aria-controls"] === "collection" && treeText(node).startsWith("Machine learning")).props.onClick();
       click("View details: NZ Electricity Intelligence");
       click("Next project");
       assert.equal(browser.location.hash, "#learn-to-race");
       click("Next project");
-      assert.equal(browser.location.hash, "#nz-electricity-forecasting");
+      assert.equal(browser.location.hash, "#peakwindow");
       click("Previous project");
       assert.equal(browser.location.hash, "#learn-to-race");
       click("Close case study");

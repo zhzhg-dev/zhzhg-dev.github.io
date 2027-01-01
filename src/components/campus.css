@@ -1,0 +1,130 @@
+.campus-album {
+  width: min(1140px, 86%);
+  margin-inline: auto;
+  padding: clamp(54px, 6vw, 92px) 0 clamp(46px, 6vw, 90px);
+  color: #192f40;
+  --campus-blue: #365f91;
+  --campus-green: #426555;
+  --campus-body: #485e63;
+  --album-gap: clamp(62px, 8vw, 116px);
+}
+.campus-album :is(h1, h2, h3) { font-family: var(--font-display); letter-spacing: -.038em; line-height: 1.07; font-weight: 730; }
+.campus-album h1 { font-size: clamp(54px, 6.8vw, 96px); line-height: .98; letter-spacing: -.052em; }
+.campus-album h2 { font-size: clamp(35px, 3.8vw, 56px); }
+.campus-album h3 { font-size: clamp(25px, 2.35vw, 34px); }
+.campus-album p { font-size: 16px; line-height: 1.7; color: var(--campus-body); }
+.campus-album :is(.campus-thesis, .campus-reports) a,
+.campus-cover nav a {
+  text-decoration: underline; text-decoration-color: #365f9166; text-underline-offset: 5px;
+  color: var(--campus-blue); font-weight: 600;
+}
+.campus-album a:hover { text-decoration-color: currentColor; }
+.campus-cover {
+  display: grid; grid-template-columns: 46% 44%; justify-content: space-between; align-items: center;
+  padding: 0 1% 0 0; margin-bottom: var(--album-gap);
+}
+.campus-cover p { max-width: 45ch; font-size: clamp(16px, 1.35vw, 19px); margin-block: 24px 16px; }
+.campus-cover nav { display: flex; gap: 0 clamp(14px, 2vw, 30px); flex-wrap: wrap; }
+.campus-cover nav a { padding: 12px 0; font-size: 15px; }
+.campus-postcard {
+  display: block; position: relative; transform: rotate(4deg); padding: 3.5% 3.5% 0;
+  background: #fffdf5; border-radius: 5px;
+  box-shadow: 0 1px 0 #e2d8c8, 0 9px 16px -10px #61482966, 0 28px 45px -22px #61482955;
+  transition: transform .36s ease;
+}
+.campus-postcard::before {
+  content: ""; position: absolute; width: 30%; height: 10%; top: -4%; left: 33%;
+  background: repeating-linear-gradient(135deg, #efc86b 0 8px,#f3d890 8px 16px);
+  opacity: .81; transform: rotate(-7deg);
+}
+.campus-postcard img { width: 100%; height: auto; border-radius: 2px; }
+.campus-postcard > span {
+  display: flex; justify-content: space-between; padding: 4% 1.5%;
+  font-weight: 600; font-size: clamp(14px, 1.3vw, 18px);
+}
+.campus-postcard svg { width: 30%; position: absolute; right: -4%; bottom: 10%; transform: rotate(-18deg); color: #213f61; }
+.campus-postcard:is(:hover,:focus-visible) { transform: translateY(-4px) rotate(.5deg); }
+
+/* The two programmes share a book spine; opening either leaf reveals its syllabus. */
+.campus-spread {
+  display: grid; grid-template-columns: 1fr 1fr; margin-top: 28px; padding: 7px 7px 11px;
+  border-radius: 19px; background: #34516a;
+  box-shadow: inset 0 -4px 0 #192f40, 0 18px 30px -20px #17211c47;
+}
+.campus-leaf {
+  position: relative; padding: clamp(30px, 4vw, 64px); border-radius: 14px 7px 7px 14px;
+  background: linear-gradient(90deg, #fffdf6 86%, #f7f2e9 97%, #e6ddcb);
+  box-shadow: 0 3px #dccfb8, 0 5px #ede6d8;
+}
+.campus-leaf + .campus-leaf {
+  border-radius: 7px 14px 14px 7px;
+  background: linear-gradient(90deg, #dfd4c3, #f7f2e9 4%, #fffdf6 15%);
+}
+.campus-leaf:first-child::before {
+  content:""; width: 24px; height: 43px; background: #e8ab43; position: absolute;
+  top: -8px; right: 15%; clip-path: polygon(0 0,100% 0,100% 100%,50% 77%,0 100%);
+}
+.campus-album .campus-date { font-size: 14px; font-weight: 620; color: var(--campus-green); margin-bottom: 10px; }
+.campus-leaf .campus-degree { margin-top: 10px; color: var(--campus-blue); font-weight: 550; line-height: 1.5; }
+.campus-leaf .campus-thesis { margin-top: 12px; font-size: 14px; }
+.campus-leaf details { margin-top: 22px; }
+.campus-leaf summary {
+  display: inline-flex; gap: 13px; align-items: center; list-style: none; font-size: 15px;
+  color: var(--campus-green); font-weight: 650; padding-block: 10px;
+}
+.campus-leaf summary::-webkit-details-marker { display: none; }
+.campus-leaf summary span { width: 14px; border-top: 2px solid; position: relative; }
+.campus-leaf :not([open]) > summary span::before { content: ""; height: 14px; border-left: 2px solid; position: absolute; top: -8px; left: 6px; }
+.campus-leaf summary:hover { color: #192f40; }
+.campus-leaf dl { margin: 0; font-size: 14px; line-height: 1.6; }
+.campus-leaf dt { font-weight: 650; margin: 12px 0 2px; }
+.campus-leaf dd { margin: 0; color: var(--campus-body); }
+
+.campus-honours { display: grid; grid-template-columns: 56% 40%; align-items: center; justify-content: space-between; margin-block: var(--album-gap); }
+.campus-honours img { width: 100%; height: auto; }
+.campus-honours ul { margin-top: 32px; display: grid; gap: 16px; }
+.campus-honours li { display: flex; align-items: center; gap: 20px; max-width: 45ch; font-size: 17px; font-weight: 550; line-height: 1.5; }
+.campus-pin {
+  flex: 0 0 56px; padding: 6px; aspect-ratio: 1; border-radius: 50%;
+  background: linear-gradient(140deg, #e4b660, #ffefa9 30%, #bb7e30 62%, #fdd793 90%);
+  box-shadow: 1px 3px 0 #926323, 2px 6px 8px #815a3433;
+}
+.campus-pin svg { display: block; width: 100%; color: #ffda83; background: #365f91; border-radius: 50%; padding: 5px; box-shadow: inset 1px 2px 4px #14293e88; }
+.campus-honours li:nth-child(2) svg { background: #557766; }
+.campus-honours li:last-child svg { background: #192f40; }
+.campus-field { display: grid; grid-template-columns: 45% 45%; justify-content: space-between; background: #e2eadc; padding: 6%; border-radius: 24px; }
+.campus-field p { margin-top: 12px; }
+.campus-field-intro p:first-child { margin: 0 0 14px; color: var(--campus-green); font-weight: 650; }
+.campus-reports h3 { font-size: clamp(22px, 2vw, 29px); }
+.campus-reports p { font-size: 15px; }
+.campus-reports .campus-date { margin-top: 0; }
+.campus-reports article + article { margin-top: 24px; padding-top: 26px; border-top: 1px solid #c1cebe; }
+.campus-reports a { display: inline-block; padding: 14px 0 7px; font-size: 14px; }
+.campus-leadership { display: flex; gap: 24px; padding: clamp(40px, 5vw, 72px) 6% 0; }
+.campus-leadership svg { flex: 0 0 54px; width: 54px; height: 54px; color: var(--campus-green); transform: rotate(-8deg); }
+.campus-leadership h2 { font-size: clamp(26px, 2.5vw, 36px); }
+.campus-leadership p { margin-top: 14px; max-width: 70ch; }
+@media (max-width: 790px) {
+  .campus-album { width: 89%; }
+  .campus-cover, .campus-field, .campus-spread, .campus-honours { grid-template-columns: 100%; }
+  .campus-cover { gap: 38px; padding: 0; }
+  .campus-cover h1 { max-width: 12ch; }
+  .campus-cover nav a { font-size: 14px; }
+  .campus-postcard { width: min(420px, 91%); justify-self: center; padding: 12px 12px 0; }
+  .campus-leaf, .campus-leaf + .campus-leaf { padding: 28px 7%; background: #fffdf6; border-radius: 12px; }
+  .campus-spread { gap: 8px; }
+  .campus-honours img { grid-row: 1; width: min(78%, 280px); justify-self: center; margin-bottom: 14px; }
+  .campus-honours li { gap: 14px; font-size: 15px; }
+  .campus-pin { flex-basis: 48px; }
+  .campus-field { gap: 32px; padding: 32px 7%; }
+  .campus-leadership { padding-inline: 0; gap: 12px; }
+  .campus-leadership svg { flex-basis: 34px; width: 34px; height: 34px; }
+}
+@media (max-width: 410px) {
+  .campus-cover h1 { font-size: 47px; }
+  .campus-postcard svg { bottom: 15%; }
+  .campus-postcard > span { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .campus-postcard { transition: none; }
+}

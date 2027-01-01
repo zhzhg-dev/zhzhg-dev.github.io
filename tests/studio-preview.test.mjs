@@ -32,7 +32,7 @@ function studioHarness() {
   return componentHarness("StudioHome").render;
 }
 
-test("the studio introduction is the default About design with or without query parameters", () => {
+test("the studio introduction is the default Home design with or without query parameters", () => {
   const defaultHtml = renderPage("home");
   assert.match(defaultHtml, /class="studio-hero"/);
   assert.match(defaultHtml, /class="portfolio-shell studio-site"/);
@@ -44,22 +44,35 @@ test("the studio introduction is the default About design with or without query 
   }
 });
 
-test("all pages share the studio system while independent page responsibilities remain intact", () => {
-  for (const page of ["experience", "projects", "contact"]) {
-    const html = renderPage(page, `https://zhzhg-dev.github.io/${page}/?design=studio`);
+test("all six pages share the studio system and highlight the actual destination", () => {
+  const destinations = ["/", "/experience/", "/projects/", "/campus/", "/contact/", "/resume/"];
+  for (const page of ["home", "experience", "projects", "campus", "contact", "resume"]) {
+    const path = page === "home" ? "/" : `/${page}/`;
+    const html = renderPage(page, `https://zhzhg-dev.github.io${path}?design=studio`);
     assert.match(html, /class="portfolio-shell studio-site"/);
-    assert.doesNotMatch(html, /class="studio-hero"/);
+    if (page !== "home") assert.doesNotMatch(html, /class="studio-hero"/);
     assert.match(html, new RegExp(`class="page-${page}"`));
+    assert.equal(elements(html, "h1").length, 1, page);
+    const header = elements(html, "header").find(item => item.class === "site-header");
+    const tabs = elements(header.markup, "nav").find(item => item.id === "site-navigation");
+    const actions = elements(header.markup, "a");
+    assert.deepEqual(elements(tabs.markup, "a").map(item => item.href), destinations.slice(0, 5));
+    assert.equal(actions.find(item => item.class === "studio-contact-link").href, "/resume/");
+    assert.deepEqual(actions.filter(item => item["aria-current"] === "page").map(item => item.href), [path]);
   }
   const html = renderPage("home", "https://zhzhg-dev.github.io/");
-  for (const href of ["/", "/projects/", "/contact/"]) {
+  for (const href of destinations) {
     assert.ok(html.includes(`href="${href}"`), `keep the actual ${href} route`);
   }
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
   assert.match(html, /href="#main-content"/);
   assert.match(html, /id="main-content"/);
-  assert.match(html, /href="#studio-about"/);
-  assert.match(html, /id="studio-about"/);
+  const feature = elements(html, "section").find(item => item.id === "studio-about");
+  assert.match(feature.markup, /href="\/experience\/#contributions"/);
+  assert.match(feature.markup, /id="playground"/);
+  const shelf = elements(html, "section").find(item => item.id === "questions");
+  const cases = elements(shelf.markup, "a").map(item => item.href).filter(href => href.startsWith("/projects/#"));
+  assert.deepEqual(cases, ["/projects/#evovox", "/projects/#learn-to-race", "/projects/#peakwindow"]);
   assert.doesNotMatch(html, /Compare with the current website/);
 });
 
@@ -70,11 +83,20 @@ test("the illustrated introduction preserves current personal facts and one mean
   const text = plainText(html);
   assert.match(text, /Grant\s*\./);
   assert.doesNotMatch(text, /Grant\s+Zhang/);
-  for (const fact of ["Master of Information Technology", "University of Auckland", "Mathematics", "AI product"]) {
-    assert.ok(text.toLowerCase().includes(fact.toLowerCase()), `preserve ${fact}`);
+  const campus = plainText(renderPage("campus"));
+  for (const fact of ["Master of Information Technology", "University of Auckland", "Mathematics"]) {
+    assert.ok(campus.includes(fact), `preserve ${fact} on Campus`);
+    assert.ok(!text.includes(fact), `keep ${fact} off the Home page`);
   }
   assert.match(plainText(hero), /Game AI Product Management/);
-  assert.doesNotMatch(plainText(hero), /Tencent|LIGHTSPEED|\bintern(?:ship)?\b/i);
+  assert.match(plainText(hero), /AI agents.*game designers.*Tencent.*LIGHTSPEED STUDIOS/i);
+  assert.doesNotMatch(plainText(hero), /\bintern(?:ship)?\b/i);
+  const heroLinks = elements(hero, "a");
+  assert.deepEqual(heroLinks.slice(0, 2).map(item => [item.href, item.text]), [
+    ["/experience/", "Explore my work"], ["/resume/", "View résumé"],
+  ]);
+  assert.equal(heroLinks.find(item => item["aria-label"] === "Listen to EvoVox").href, "/projects/#evovox");
+  assert.equal(heroLinks.find(item => item["aria-label"] === "Read my résumé").href, "/resume/");
   assert.doesNotMatch(text, /Incoming|Open to internship|seeking a role|looking for (?:a|an) (?:role|internship)|scheduled to start/i);
   assert.doesNotMatch(text, /David Heckhoff|Dennis Snellenberg|production-ready|award-winning/i);
   assert.equal((hero.match(/<img\b/g) || []).length, 1);
@@ -117,7 +139,7 @@ test("studio colour choices are user-triggered, mutually exclusive and do not in
   assert.equal(state().group.props.hidden, true);
   assert.deepEqual(state().choices.map(choice => choice.props["aria-pressed"]), [true, false, false]);
   assert.equal(state().hero.props.className, "studio-hero");
-  const screen = nodes(render()).find(node => node.props["aria-label"] === "At the screen");
+  const screen = nodes(render()).find(node => node.props["aria-label"] === "Game design agent");
   screen.props.onClick({ currentTarget: { focus() {} } });
   let restored = 0;
   state().toggle.props.ref.current = { focus() { restored++; } };
@@ -133,7 +155,7 @@ test("studio colour choices are user-triggered, mutually exclusive and do not in
     assert.deepEqual(choices.map(option => option.props["aria-pressed"]), lights.map((_, i) => i === index));
     const note = nodes(hero).find(node => node.type === "aside" && node.props["aria-label"] === "Workspace detail");
     assert.equal(note.props.hidden, false);
-    assert.ok(textOf(note).includes("From an idea to something useful."));
+    assert.ok(textOf(note).includes("Inside a design brief"));
   }
   state().toggle.props.onClick();
   state().hero.props.onKeyDown({ key: "Escape" });
@@ -223,8 +245,8 @@ test("the coupe opens a dedicated garage; the adjustable bend, car and monitor s
 test("the screen and window workspace notes preserve their real content and close or Escape restores trigger focus", () => {
   const render = studioHarness();
   const targets = [
-    ["At the screen", "From an idea to something useful.", "/projects/"],
-    ["Auckland time", "Auckland, New Zealand.", "/#studio-about"],
+    ["Game design agent", "Inside a design brief", "#playground"],
+    ["Auckland time", "A window on New Zealand", "/projects/#peakwindow"],
   ];
   const clockMounted = current => current.some(node => node.type?.name === "AucklandClock");
   const initial = nodes(render());
@@ -246,7 +268,7 @@ test("the screen and window workspace notes preserve their real content and clos
     assert.equal(aside.props.hidden, false);
     assert.ok(textOf(aside).includes(title));
     assert.equal(clockMounted(nodes(aside)), label === "Auckland time");
-    assert.ok(current.some(node => node.type === "a" && node.props.href === href));
+    assert.ok(nodes(aside).some(node => node.type === "a" && node.props.href === href));
     const selected = current.filter(node => node.type === "button" && node.props.className?.startsWith("studio-hotspot ") && node.props["aria-pressed"]);
     assert.deepEqual(selected.map(node => node.props["aria-label"]), [label]);
     assert.equal(selected[0].props["aria-expanded"], true);

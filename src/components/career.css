@@ -1,0 +1,277 @@
+/* The tabletop unit also sits in the narrower feature slot on Home. */
+.design-unit {
+  container-type: inline-size;
+  width: min(100%, 540px);
+  margin-inline: auto;
+  color: #192f40;
+  text-align: left;
+  padding: 0 clamp(10px, 1.25vw, 17px);
+  border: 1px solid #233d57;
+  border-radius: 31px;
+  background: #34536f;
+  box-shadow: inset 0 3px 1px #fff3, inset 0 -4px 1px #162f4380, 0 5px #1d384e,
+    0 8px #172f41, 0 25px 33px -15px #2b35496b;
+}
+.design-unit__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #fff8e8;
+  font-size: clamp(15px, 3.9cqi, 19px);
+  line-height: 1.2;
+  padding: 17px 9px 13px;
+}
+.design-unit__head strong { display: flex; align-items: center; gap: 10px; font-weight: 650; }
+.design-unit__head strong::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffd262;
+  box-shadow: 0 0 0 3px #243e53, 0 0 10px #ffcd6177;
+}
+.design-unit__head span {
+  flex: none;
+  width: 52px;
+  height: 13px;
+  background: repeating-linear-gradient(90deg, #152d40 0 3px, #54748f 3px 4px, transparent 4px 8px);
+  transform: skew(-15deg);
+}
+.design-unit__case {
+  border: 3px solid #192f40;
+  border-radius: 19px;
+  overflow: hidden;
+  background: #fffcf0;
+  box-shadow: 0 2px 0 #6a8195;
+}
+.design-unit__modes { display: flex; gap: 3px; padding: 4px; background: #e8e3d4; }
+.design-unit__modes button {
+  flex: 1 0 auto;
+  min-height: 42px;
+  padding: 5px clamp(4px, 2cqi, 12px);
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  color: #344858;
+  font-size: clamp(12px, 3.2cqi, 15px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.design-unit__modes button:hover { background: #fff9ee; }
+.design-unit__modes button[aria-pressed="true"] {
+  color: #192f40;
+  background: #f7c260;
+  box-shadow: inset 0 2px #ffe2a5, inset 0 -2px #c88c32, 0 1px 3px #6d4a2329;
+}
+.design-unit__modes button:focus-visible { outline: 2px solid #192f40; outline-offset: -3px; }
+.design-unit__scene { display: block; width: 100%; height: auto; }
+.design-unit__controls { padding: clamp(12px, 4cqi, 20px); }
+.design-unit__controls > p {
+  font-weight: 650;
+  font-size: clamp(15px, 4.1cqi, 20px);
+  line-height: 1.35;
+}
+.design-unit__controls label {
+  display: grid;
+  grid-template-columns: auto minmax(54px, 1fr) auto;
+  align-items: center;
+  gap: clamp(6px, 3cqi, 15px);
+  margin: 1px 0 6px;
+  font-size: clamp(12px, 3.2cqi, 14px);
+  font-weight: 500;
+}
+.design-unit__controls input {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: #365f91;
+  cursor: ew-resize;
+}
+.design-unit__controls input:focus-visible { outline: 2px solid #365f91; outline-offset: 2px; }
+.design-unit__controls b { min-width: 4.2em; text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+.design-unit__reply {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  min-height: 5.8em;
+  border-top: 1px dashed #cfc8b8;
+  padding-top: 13px;
+  color: #384e60;
+  font-size: clamp(13px, 3.15cqi, 15px);
+  line-height: 1.55;
+}
+.design-unit__reply svg { flex: none; margin-top: -3px; }
+.design-unit__note {
+  padding: 14px 5px 17px;
+  color: #ebf2f4;
+  text-align: center;
+  font-size: clamp(11px, 2.8cqi, 13px);
+  line-height: 1.45;
+}
+@container (max-width: 350px) {
+  .design-unit__reply { min-height: 7.35em; }
+  .design-unit__reply svg { width: 25px; }
+  .design-unit__modes button { min-height: 44px; }
+}
+
+.career {
+  --pen: #192f40;
+  --blueprint: #2f5987;
+  --pencil: #445969;
+  width: min(86%, 1260px);
+  margin-inline: auto;
+  padding-block: clamp(38px, 5.6vw, 91px) clamp(28px, 5vw, 70px);
+  color: var(--pen);
+}
+.career :is(#work-title, #contributions, #playground, article[id]) { scroll-margin-top: 145px; }
+.career-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .97fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 85px);
+}
+.career-company { color: var(--blueprint); font-size: clamp(14px, 1.3vw, 18px); font-weight: 650; }
+.career h1,
+.career h2,
+.career h3 { font-family: var(--font-display); color: var(--pen); }
+.career h1 {
+  max-width: 14ch;
+  margin: 20px 0 27px;
+  font-size: clamp(45px, 5.4vw, 82px);
+  font-weight: 740;
+  line-height: .99;
+  letter-spacing: -.045em;
+}
+[data-language="zh"] .career h1 { max-width: 9em; font-size: clamp(40px, 4.5vw, 66px); }
+.career-role { font-size: clamp(16px, 1.5vw, 21px); font-weight: 600; }
+.career-date { color: #5c665f; font-size: 14px; line-height: 1.55; }
+.career-role + .career-date { margin-top: 4px; }
+.career-description,
+.career-story__list p,
+.career-summary {
+  font-size: clamp(15px, 1.2vw, 17px);
+  color: var(--pencil);
+  line-height: 1.72;
+}
+.career-description { margin: 23px 0 16px; max-width: 49ch; }
+.career-heading a,
+.career-summary summary {
+  display: inline-flex;
+  gap: 12px;
+  min-height: 44px;
+  align-items: center;
+  font-size: 15px;
+  color: var(--blueprint);
+  font-weight: 650;
+}
+.career-heading a span { font-size: 20px; }
+.career-heading a:hover,
+.career-summary summary:hover { text-decoration: underline; text-underline-offset: 5px; }
+.career-story {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.3fr);
+  gap: clamp(38px, 7vw, 110px);
+  margin-block: clamp(65px, 8.5vw, 135px);
+  padding: clamp(30px, 4.4vw, 68px);
+  background: #e7eded;
+  border-radius: 38px 38px 38px 8px;
+}
+.career h2 {
+  font-size: clamp(33px, 3.55vw, 52px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -.035em;
+}
+.career-story > div:first-child p {
+  margin-top: 20px;
+  font-size: clamp(17px, 1.5vw, 22px);
+  line-height: 1.55;
+  color: var(--blueprint);
+}
+.career-story__list { position: relative; }
+.career-story__list::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: -31px;
+  bottom: 0;
+  width: 2px;
+  background: #c3d2d4;
+}
+.career-story h3 {
+  position: relative;
+  margin-bottom: 8px;
+  font-size: clamp(20px, 1.8vw, 26px);
+  letter-spacing: -.022em;
+  line-height: 1.25;
+  font-weight: 650;
+}
+.career-story h3::before {
+  content: "";
+  position: absolute;
+  inset: .39em auto auto -35px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--blueprint);
+  box-shadow: 0 0 0 4px #e7eded;
+}
+.career-story__list > div:first-child h3::before { background: #c07a18; }
+.career-story__list > div + div { margin-top: 30px; }
+.career-earlier h2 { margin-bottom: 22px; }
+.career-earlier article {
+  display: grid;
+  grid-template-columns: minmax(100px, .42fr) 1fr 1.4fr;
+  align-items: start;
+  gap: clamp(18px, 3vw, 55px);
+  padding-block: clamp(26px, 3vw, 48px);
+  border-top: 1px solid #cdd1c8;
+}
+.career-print svg {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-inline: auto;
+  filter: drop-shadow(0 4px 0 white) drop-shadow(0 5px 4px #69482919);
+}
+.career-earlier h3 {
+  margin: 10px 0;
+  text-wrap: pretty;
+  font-size: clamp(24px, 2vw, 30px);
+  font-weight: 650;
+  line-height: 1.13;
+  letter-spacing: -.025em;
+}
+.career-employer { font-size: 15px; line-height: 1.55; color: var(--blueprint); font-weight: 550; }
+.career-summary summary { margin-top: 6px; list-style-type: none; }
+.career-summary summary::-webkit-details-marker { display: none; }
+.career-summary summary::after { content: "+"; font-size: 20px; font-weight: 500; }
+.career-summary details[open] summary::after { content: "−"; }
+.career-summary details p { margin-top: 9px; font-size: .95em; }
+[data-language="zh"] .career :is(.career-description, .career-story__list p, .career-summary) { line-height: 1.88; }
+
+@media (max-width: 1000px) {
+  .career { width: 91%; }
+  .career-intro { grid-template-columns: minmax(0, 1fr) minmax(355px, 1.05fr); }
+}
+@media (max-width: 790px) {
+  .career { width: min(89%, 590px); }
+  .career-intro, .career-story { grid-template-columns: 1fr; }
+  .career h1 { font-size: clamp(40px, 9.6vw, 63px); margin-block: 16px 19px; }
+  .career-description { margin-block: 16px 8px; }
+  .career-story { padding: 32px 24px; border-radius: 26px 26px 26px 6px; }
+  .career-story__list { margin-left: 22px; }
+  .career-story__list::before { left: -21px; }
+  .career-story h3::before { left: -25px; }
+  .career-earlier article { grid-template-columns: minmax(0, 1fr) 22%; align-items: center; }
+  .career-print { grid-column: 2; grid-row: 1; }
+  .career-summary { grid-column: 1 / -1; }
+}
+@media (max-width: 430px) {
+  .career-earlier h3 { font-size: 21px; }
+  .career-date { font-size: 13px; }
+  .career-employer { font-size: 14px; }
+}

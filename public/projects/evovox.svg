@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <defs>
+    <radialGradient id="sky" cx=".4" cy=".35" r=".8">
+      <stop stop-color="#426f85"/><stop offset="1" stop-color="#173044"/>
+    </radialGradient>
+    <linearGradient id="tube" x2="0" y2="1">
+      <stop stop-color="#183849"/><stop offset=".04" stop-color="#75bccc"/><stop offset=".16" stop-color="#b6ebde"/>
+      <stop offset=".22" stop-color="#72bec6"/><stop offset=".56" stop-color="#308198"/><stop offset=".94" stop-color="#174058"/><stop offset="1" stop-color="#327681"/>
+    </linearGradient>
+    <linearGradient id="brass" x2="0" y2="1">
+      <stop stop-color="#b06738"/><stop offset=".055" stop-color="#ffdb88"/><stop offset=".15" stop-color="#fff3c7"/><stop offset=".28" stop-color="#ffca65"/>
+      <stop offset=".62" stop-color="#cc782e"/><stop offset=".86" stop-color="#7f3d24"/><stop offset="1" stop-color="#df9a51"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".15" y2="1">
+      <stop stop-color="#ffecb5"/><stop offset=".38" stop-color="#e7a457"/><stop offset="1" stop-color="#934522"/>
+    </linearGradient>
+    <linearGradient id="cone" x2=".08" y2="1">
+      <stop stop-color="#1b2a3a"/><stop offset=".5" stop-color="#204656"/><stop offset=".8" stop-color="#59929a"/><stop offset="1" stop-color="#acddd3"/>
+    </linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#06141e" stop-opacity=".7"/><stop offset="1" stop-color="#06141e" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M0 0H36V36" stroke="#d6f3ff" stroke-opacity=".09" fill="none" stroke-width="2"/></pattern>
+    <g id="ring">
+      <path d="M0-102h22a34 102 0 1 1 0 204H0a34 102 0 1 1 0-204" fill="url(#brass)" stroke="#442a1b" stroke-width="1.5"/>
+      <ellipse cx="22" rx="34" ry="102" fill="url(#rim)" stroke="#ffdd9d" stroke-width="2"/>
+      <ellipse cx="24" rx="29" ry="85" fill="#533623"/>
+      <path d="M24-80h64V80H24a26 80 0 0 1 0-160" fill="url(#tube)"/>
+      <path d="M24-79h58V79H24a26 80 0 0 1 0-158" fill="#021e38" opacity=".17"/>
+      <path d="M-26-7h20M-26 2h11m-11 9h11m-10-27h11m-10-9h11" stroke="#5b381d" stroke-width="2"/>
+      <rect x="-2" y="-116" width="23" height="15" rx="4" fill="url(#brass)" stroke="#995929" stroke-width="2"/>
+      <rect x="-8" y="-123" width="35" height="12" rx="4" fill="url(#rim)"/>
+      <path d="M-4-118H23" stroke="#fff1c1" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g id="rib"><path d="M0-71a27 71 0 0 0 0 142" stroke="#081b2c" stroke-width="6" fill="none"/><path d="M3-71a27 71 0 0 0 0 142" stroke="#92c6cc" stroke-width="2" fill="none"/></g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H960V540H0z"/>
+  <path fill="url(#grid)" d="M0 0H960V540H0z"/>
+  <ellipse cx="472" cy="428" rx="408" ry="47" fill="url(#shadow)"/>
+  <g transform="translate(0 250) rotate(-6 480 0)">
+    <path d="M-20 83C88 83 45 0 150 0" fill="none" stroke="#102435" stroke-width="25"/>
+    <path d="M-20 76C88 76 45-7 150-7" fill="none" stroke="#60949f" stroke-width="4"/>
+    <rect x="103" y="-32" width="82" height="64" rx="13" fill="url(#brass)"/>
+    <path d="M183-76H305V76H183a31 76 0 1 1 0-152" fill="url(#tube)" stroke="#132a37" stroke-width="2"/>
+    <use href="#rib" x="195"/><use href="#rib" x="210"/><use href="#rib" x="225"/><use href="#rib" x="240"/>
+    <use href="#ring" x="280"/>
+    <use href="#ring" x="362"/>
+    <use href="#ring" x="444"/>
+    <use href="#ring" x="526"/>
+    <use href="#ring" x="608"/>
+    <path d="M660-80Q749-80 789-153V153Q749 80 660 80A26 80 0 0 1 660-80" fill="url(#tube)"/>
+    <path d="M782-153Q736-95 679-75M773-106Q715-55 672-55" stroke="#d1f8e8" stroke-width="4" opacity=".55" fill="none"/>
+    <ellipse cx="789" rx="62" ry="161" fill="url(#brass)"/>
+    <ellipse cx="798" rx="60" ry="161" fill="url(#rim)" stroke="#ffdf9d" stroke-width="2"/>
+    <ellipse cx="798" rx="54" ry="146" fill="url(#cone)" stroke="#b46837" stroke-width="2"/>
+    <ellipse cx="773" rx="23" ry="77" fill="#132a3b"/>
+    <path d="M876-55Q897 0 876 55M898-83Q932 0 898 83" fill="none" stroke="#e6f4d8" opacity=".65" stroke-linecap="round" stroke-width="6"/>
+  </g>
+</svg>

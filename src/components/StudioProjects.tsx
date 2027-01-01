@@ -1,18 +1,20 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import type { Project } from "../data/profile";
 import { localizeProjects } from "../data/projects.zh";
 import { useLanguage } from "../i18n";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { ProjectCover } from "./ProjectCover";
 import { StudioToolkit } from "./StudioToolkit";
+import { labSlugs, StudyInstrument } from "./StudyInstrument";
 import "./studio-projects.css";
 
 const topics = ["all", "apps", "simulation", "ml"] as const;
+const engineeringSlugs = ["folio", "explainlab", "nz-electricity-forecasting"];
 type Topic = typeof topics[number];
 
 function topicOf(slug: string): Exclude<Topic, "all"> {
-  if (slug === "learn-to-race" || slug === "nz-electricity-forecasting") return "ml";
-  if (slug === "explainlab" || slug === "rumour-propagation") return "simulation";
+  if (["learn-to-race", "peakwindow", "nz-electricity-forecasting"].includes(slug)) return "ml";
+  if (["explainlab", "rumour-propagation", "evovox"].includes(slug)) return "simulation";
   return "apps";
 }
 
@@ -60,7 +62,7 @@ export function StudioProjects({ projects }: { projects: Project[] }) {
   const localizedProjects = useMemo(() => localizeProjects(projects, language), [projects, language]);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(() => projectFromHash(projects));
   const [topic, setTopic] = useState<Topic>("all");
-  const [indexView, setIndexView] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.("(max-width: 600px)").matches);
+  const [indexView, setIndexView] = useState(false);
   const labels = {
     all: t("All", "全部"),
     apps: t("Apps", "应用"),
@@ -78,9 +80,12 @@ export function StudioProjects({ projects }: { projects: Project[] }) {
   const descriptionId = useId();
   const dialogId = `${titleId}-case`;
   const selectedProject = localizedProjects.find(project => project.slug === selectedSlug);
-  const visible = localizedProjects.filter(project => topic === "all" || topicOf(project.slug) === topic);
-  const spotlight = visible.find(project => project.slug === "folio");
-  const gallery = visible.filter(project => project !== spotlight);
+  const filtered = localizedProjects.filter(project => topic === "all" || topicOf(project.slug) === topic);
+  const labs = filtered.filter(project => labSlugs.includes(project.slug))
+    .sort((a, b) => labSlugs.indexOf(a.slug) - labSlugs.indexOf(b.slug));
+  const products = filtered.filter(project => engineeringSlugs.includes(project.slug));
+  const archive = filtered.filter(project => !labs.includes(project) && !products.includes(project));
+  const visible = [...labs, ...products, ...archive];
   const selectedIndex = visible.findIndex(project => project.slug === selectedSlug);
 
   useEffect(() => {
@@ -188,33 +193,48 @@ export function StudioProjects({ projects }: { projects: Project[] }) {
 
   function keepFocusInside(event: KeyboardEvent<HTMLDialogElement>) {
     if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
-    const controls = event.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled]),a[href],summary");
+    const controls = event.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled]),input:not([disabled]),a[href],summary");
     const first = controls[0], last = controls[controls.length - 1];
     if (!first || !last) return;
     if (event.shiftKey && event.target === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && event.target === last) { event.preventDefault(); first.focus(); }
   }
 
-  function renderCaseTrigger(project: Project, fullScreenshot = false) {
+  function renderCaseTrigger(project: Project, group: Project[], overlay?: ReactNode) {
     const stickerId = `${project.slug}-project-type`;
-    const position = visible.indexOf(project);
-    const shelfSpan = (columns: number) => position % columns === 0 ? Math.min(columns, visible.length - position) : 0;
+    const priority = project.slug === "evovox";
+    const position = group.indexOf(project);
+    const shelfSpan = (columns: number) => group !== labs && position % columns === 0 ? Math.min(columns, group.length - position) : 0;
     return <div className="studio-project-card__media" data-wide={shelfSpan(3)} data-medium={shelfSpan(2)}>
-      <button className={`studio-project-card__cover${fullScreenshot ? " studio-project-card__cover--spotlight" : ""}`} type="button"
+      <button className={`studio-project-card__cover${priority ? " studio-project-card__cover--spotlight" : ""}`} type="button"
         ref={element => { if (element) triggerRefs.current.set(project.slug, element); else triggerRefs.current.delete(project.slug); }}
         aria-label={t(`View details: ${project.title}`, `查看详情：${project.title}`)} aria-describedby={stickerId}
         aria-haspopup="dialog" aria-controls={dialogId} onClick={event => openCase(project, event)}>
-        {fullScreenshot
+        <span className="studio-project-card__visual">{priority
           ? <img src={project.cover} alt={project.coverAlt} width={project.coverWidth ?? 1280} height={project.coverHeight ?? 720} loading="eager" fetchPriority="high" decoding="async" />
-          : <span className="studio-project-card__visual"><ProjectCover project={project} /></span>}
+          : <ProjectCover project={project} />}{overlay}</span>
         <span className="studio-project-card__explore" aria-hidden="true">{t("View details", "查看详情")}<span>→</span></span>
       </button>
       <span className="studio-project-card__type" id={stickerId} aria-hidden="true">{project.classification.type}</span>
     </div>;
   }
 
+  function gallery(group: Project[], id: string, name: string) {
+    return group.length > 0 && <section className="project-shelf" aria-labelledby={id}>
+      <h2 id={id}>{name}</h2>
+      <div className="studio-projects__grid">
+        {group.map(project => <article className={`studio-project-card studio-project-card--${project.slug}`} id={project.slug} key={project.slug} aria-labelledby={`${project.slug}-title`}>
+          {renderCaseTrigger(project, group)}
+          <h3 id={`${project.slug}-title`} translate="no">{project.title}</h3>
+          <p className="studio-project-card__subtitle">{project.cardSummary}</p>
+          <ProjectLinks project={project} />
+        </article>)}
+      </div>
+    </section>;
+  }
+
   return <section className="studio-projects" id="top" aria-labelledby="studio-projects-title" data-view={indexView ? "index" : "shelf"}>
-    <header className="studio-projects__heading"><p className="studio-projects__label">{t("Selected", "认真做过的事")}</p><h1 id="studio-projects-title">{t("Projects", "项目与探索")}</h1><p className="studio-projects__hint">{t("AI products, systems experiments, and research.", "从 AI 产品到系统实验与研究。")}</p></header>
+    <header className="studio-projects__heading"><h1 id="studio-projects-title">{t("Projects", "项目与探索")}</h1><p className="studio-projects__hint">{t("Try a voice, compare racing agents or watch the clouds roll in.", "试听元音、比较赛车智能体，或拖动时间轴观察云层。")}</p></header>
     <div className="collection-controls">
       <div className="collection-topics" role="group" aria-label={t("Filter by topic", "筛选方向")}>
         {topics.map(key => {
@@ -237,30 +257,25 @@ export function StudioProjects({ projects }: { projects: Project[] }) {
       <p className="collection-announcement" role="status">{t(`${visible.length} projects: ${labels[topic]}`, `${labels[topic]}：${visible.length} 个项目`)}</p>
     </div>
     <div className="collection" id="collection">
-    {spotlight && <article className="studio-project-card studio-project-card--folio studio-project-card--spotlight" id={spotlight.slug} aria-labelledby={`${spotlight.slug}-title`}>
-      {renderCaseTrigger(spotlight, true)}
-      <div className="studio-spotlight__copy">
-        <h2 id={`${spotlight.slug}-title`} translate="no">{spotlight.title}</h2>
-        <p className="studio-project-card__subtitle">{spotlight.cardSummary}</p>
-        <div className="studio-spotlight__actions">
-          <p className="studio-spotlight__status">{spotlight.status}</p>
-          <ProjectLinks project={spotlight} />
-        </div>
-      </div>
-    </article>}
-    {gallery.length > 0 && <section className="studio-projects__gallery" aria-labelledby="project-gallery-title">
-      <h2 id="project-gallery-title">{spotlight ? t("More projects", "更多项目") : t("Project gallery", "项目展区")}</h2>
-      <div className="studio-projects__grid">
-        {gallery.map(project => <article className={`studio-project-card studio-project-card--${project.slug}`} id={project.slug} key={project.slug} aria-labelledby={`${project.slug}-title`}>
-          {renderCaseTrigger(project)}
-          <h3 id={`${project.slug}-title`} translate="no">{project.title}</h3>
-          <p className="studio-project-card__subtitle">{project.cardSummary}</p>
-          <ProjectLinks project={project} />
-        </article>)}
-      </div>
-    </section>}
+      {labs.length > 0 && <div className="research-display">
+        {labs.map(project => {
+          const lead = project.slug === "evovox";
+          const Heading = lead ? "h2" : "h3";
+          return <article key={project.slug} className={`studio-project-card studio-project-card--${project.slug}${lead ? " studio-project-card--spotlight" : ""}`} id={project.slug} aria-labelledby={`${project.slug}-title`}>
+            {indexView ? renderCaseTrigger(project, labs) : <StudyInstrument project={project} renderMedia={overlay => renderCaseTrigger(project, labs, overlay)}/>}
+            <Heading id={`${project.slug}-title`} translate="no">{project.title}</Heading>
+            <p className="studio-project-card__subtitle">{project.cardSummary}</p>
+            {!indexView && <p className="study-finding">{lead ? t("I built a virtual vocal tract with five moving rings. In a test with 24 new Mandarin words, tuning the tube and output filter brought 21 closer to the reference spectrum.", "我用五个可调机械环搭建了虚拟声道。在 24 个普通话新词的测试中，调整支管和出口滤波后，21 个词的频谱更接近参考录音。")
+              : project.slug === "learn-to-race" ? t("I ran 10 SAC experiments, about 20 million simulation steps, in our five-person team’s 48-run study.", "在五人团队的 48 次训练中，我完成了 10 次 SAC 实验，约 2,000 万仿真环境步。")
+              : t("I moved the JPEG grid, not the mountain. The learned matcher’s advantage disappeared.", "我只移动了 JPEG 压缩网格，山体位置不变，模型的匹配优势却消失了。")}</p>}
+            <ProjectLinks project={project}/>
+          </article>;
+        })}
+      </div>}
+      {gallery(products, "project-gallery-title", t("Products & engineering", "产品与工程"))}
+      {gallery(archive, "project-archive-title", t("Project archive", "项目归档"))}
     </div>
-    <StudioToolkit />
+    <StudioToolkit projects={localizedProjects}/>
     <dialog className="studio-case" ref={dialogRef} id={dialogId} aria-labelledby={titleId} aria-describedby={selectedProject ? descriptionId : undefined} onCancel={event => { event.preventDefault(); closeCase(); }} onClose={() => { if (selectedSlug && !dialogRef.current?.open) closeCase(); }} onClick={closeOnBackdrop} onKeyDown={keepFocusInside}>
       <div className="studio-case__header">
         {selectedProject && visible.length > 1 && <div className="case-paging">
@@ -278,8 +293,9 @@ export function StudioProjects({ projects }: { projects: Project[] }) {
           <p className="studio-case__summary" id={descriptionId}>{selectedProject.shortDescription ?? selectedProject.description}</p>
           {(selectedProject.liveUrl || selectedProject.sourceUrl) && <ProjectLinks project={selectedProject} />}
         </div>
+        {labSlugs.includes(selectedProject.slug) && <StudyInstrument project={selectedProject} key={selectedProject.slug}/>}
         {selectedProject.caseStudy && <div className="studio-case__context"><section><h3>{t("The problem", "想解决的问题")}</h3><p>{selectedProject.caseStudy.problem}</p></section><section><h3>{t("My work", "我做了什么")}</h3><p>{selectedProject.caseStudy.contribution}</p></section></div>}
-        <figure className="studio-case__figure"><img className="studio-case__image" src={selectedProject.cover} alt={selectedProject.coverAlt} width={selectedProject.coverWidth ?? 1280} height={selectedProject.coverHeight ?? 720} decoding="async" /><figcaption>{selectedProject.coverCaption ?? (selectedProject.featured ? t("Actual interface. The gallery cover is an edited crop of this screenshot.", "真实界面截图。项目封面是在此截图基础上裁切编排而成。") : /abstract/i.test(selectedProject.coverAlt) ? t("Project illustration, not a screenshot of a deployed product.", "项目主题插画，不是已部署产品的界面截图。") : t("Actual interface screenshot.", "真实界面截图。"))}</figcaption></figure>
+        <figure className="studio-case__figure">{!(["peakwindow","evovox"].includes(selectedProject.slug)) && <img className="studio-case__image" src={selectedProject.cover} alt={selectedProject.coverAlt} width={selectedProject.coverWidth ?? 1280} height={selectedProject.coverHeight ?? 720} decoding="async" />}<figcaption>{selectedProject.coverCaption ?? (selectedProject.featured ? t("Actual interface. The gallery cover is an edited crop of this screenshot.", "真实界面截图。项目封面是在此截图基础上裁切编排而成。") : /abstract/i.test(selectedProject.coverAlt) ? t("Project illustration, not a screenshot of a deployed product.", "项目主题插画，不是已部署产品的界面截图。") : t("Actual interface screenshot.", "真实界面截图。"))}</figcaption></figure>
         <div className="studio-case__body">
           {selectedProject.caseStudy ? <>
             <section className="studio-case__section"><h3>{t("Key decisions", "关键选择")}</h3><div className="studio-case__decisions">{selectedProject.caseStudy.decisions.map(decision => <article key={decision.title}><h4>{decision.title}</h4><p>{decision.body}</p></article>)}</div></section>

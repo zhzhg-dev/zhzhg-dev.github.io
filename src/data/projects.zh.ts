@@ -6,6 +6,50 @@ type ProjectTranslation = Pick<Project, "classification" | "cardSummary" | "stat
 // English project names, technical stacks, public destinations and asset paths
 // are identities, not copy. Only the human-facing descriptions are translated.
 export const projectTranslations: Record<string, ProjectTranslation> = {
+  evovox: {
+    classification: { type: "计算声学", focus: "机械发声模拟" },
+    status: "研究原型",
+    cardSummary: "只靠改变声管的形状，机器能学会说话吗？",
+    shortDescription: "我搭建了一套虚拟声道：气流推动耦合振子，五个机械环改变声管截面，嘴唇与鼻阀控制声音如何传出。",
+    description: "EvoVox 把汉字或带调拼音转化为连续的发音动作。我开发了交互实验台，用来观察气压、阀门时序和共振变化，并为后续实体实验设计了三款可打印的共振支管。",
+    caseStudy: {
+      problem: "声音有了变化，到底是机械结构起作用，还是出口滤波改变了听感？只凭一段演示很难区分。",
+      contribution: "我用 48 个普通话词的录音优化机械参数，固定方案后选取 24 个新词，每个词对应一位新说话人，分别合成五个版本进行对照。",
+      decisions: [
+        { title: "单独验证机械变化", body: "固定发音动作，把只加支管、只调出口滤波、两者叠加三种方案与双腔基线对照。" },
+        { title: "保留原版默认声音", body: "调谐后频谱更接近参考录音，但 24 个词中仍有 16 个的响度包络误差增大，因此没有把实验版本设为默认。" },
+      ],
+      evidence: [
+        { title: "24 个新词中，21 个更接近参考频谱", body: "组合方案的平均频谱距离降低了 4.80%，单独增加支管只降低了 0.99%。主要收益来自出口滤波。" },
+        { title: "指标能说明什么", body: "每词只对应一条参考录音。实验衡量的是模拟声音的声学指标，尚未进行真人听辨和实体测试。" },
+      ],
+      next: "探索声带与声道间的双向压力反馈能否改善声音，再推进硬件实验。",
+    },
+    coverAlt: "带五个黄铜环的机械声道剖面插画",
+    coverCaption: "声道概念插画。网页试听采用简化的浏览器元音合成，未使用研究录音。",
+  },
+  peakwindow: {
+    classification: { type: "计算机视觉", focus: "山峰可见度" },
+    status: "离线研究",
+    cardSummary: "模型认出的是山体，还是相机留下的压缩痕迹？",
+    shortDescription: "我想知道，开车一小时后还能不能看到塔拉纳基山。要回答它，得先弄清楚模型能否分辨山峰和云层。",
+    description: "我基于新普利茅斯一台固定相机的历史图像搭建离线观测实验室，观察山脊、匹配不同日期的局部图像，并分析低对比度、相似轮廓和 JPEG 压缩如何干扰判断。",
+    caseStudy: {
+      problem: "对比度下降时，模型可能检测不到仍然清晰可见的山脊，甚至非常自信地判断山峰被云遮挡。",
+      contribution: "我用 4,398 张历史照片比较四套模型，在独立的跨日期匹配研究中完成 24 次训练与验证，并生成 1,536 张受控合成图像，分离轮廓与纹理线索。",
+      decisions: [
+        { title: "只改变图像编码，不改变风景", body: "我在保持场景坐标不变的情况下移动 JPEG 压缩网格，并用独立噪声图像进行对照。" },
+        { title: "区分观测和预测", body: "看清当下的山峰并不能稳定改善天气转折时的预报。因此我暂缓实时预测，先研究图像本身能提供多少可靠信息。" },
+      ],
+      evidence: [
+        { title: "一次消失的领先", body: "仅移动目标图像的 JPEG 网格，学习模型相对冻结特征模型的匹配优势就从 +1.68 个百分点变成了 −0.17 个百分点。" },
+        { title: "这是线索，还不是结论", body: "匹配实验仅涉及四个日期，提示模型可能借用了编码线索，但还不能确定它在真实场景中依赖这些线索的程度。" },
+      ],
+      next: "先用独立标注的地标验证匹配结果，再测试模型能否跨相机、跨季节泛化。",
+    },
+    coverAlt: "森林山丘上方的积雪火山插画",
+    coverCaption: "原创景观示意图，不是实拍照片或实时预报。",
+  },
   folio: {
     classification: { type: "AI 产品", focus: "研究证据追溯" },
     status: "可用预览",

@@ -169,7 +169,7 @@ export function WhiteboardExperiment({ open, onClose, returnFocusRef, id }: Whit
           <p className="whiteboard-lab__insight" role="status">{insight}</p>
         </div>
       </div>
-      <footer className="whiteboard-lab__footer"><p className="whiteboard-lab__disclaimer">{t("Simulated data, fitted locally with polynomial least squares. Error is RMSE on a 0–100 scale; unseen points never enter the fit. Your edits stay in this tab.", "使用模拟数据，在本地以多项式最小二乘法拟合。误差为 0–100 标度上的 RMSE；未见数据不参与拟合。你的调整仅保留在当前标签页。")}</p><div className="whiteboard-lab__actions"><button className="whiteboard-lab__reset" type="button" onClick={reset}>{t("Reset experiment", "重置实验")}</button><a href={href("/#education-title")}>{t("My mathematical background", "了解我的数学背景")}<span aria-hidden="true">↗</span></a></div></footer>
+      <footer className="whiteboard-lab__footer"><p className="whiteboard-lab__disclaimer">{t("Simulated data, fitted locally with polynomial least squares. Error is RMSE on a 0–100 scale; unseen points never enter the fit. Your edits stay in this tab.", "使用模拟数据，在本地以多项式最小二乘法拟合。误差为 0–100 标度上的 RMSE；未见数据不参与拟合。你的调整仅保留在当前标签页。")}</p><div className="whiteboard-lab__actions"><button className="whiteboard-lab__reset" type="button" onClick={reset}>{t("Reset experiment", "重置实验")}</button><a href={href("/campus/#education-title")}>{t("My mathematical background", "了解我的数学背景")}<span aria-hidden="true">↗</span></a></div></footer>
     </div>
   </dialog>;
 }

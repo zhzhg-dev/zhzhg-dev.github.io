@@ -22,7 +22,7 @@ function RoadStamp() {
 }
 
 export function PostOffice() {
-  const { t } = useLanguage();
+  const { t, href } = useLanguage();
   const messageId = useId();
   const editor = useRef<HTMLTextAreaElement>(null);
   const revision = useRef(0);
@@ -30,6 +30,7 @@ export function PostOffice() {
   const [drafts, setDrafts] = useState<Record<number, string>>({});
   const [result, setResult] = useState<{ value: string; status: "copied" | "manual" }>();
   const starters = [
+    [t("Hiring", "职位交流"), t("Hi Grant, I’m hiring for a game AI product role. Are you open to a conversation about our team?", "Grant，你好！我们团队正在招聘游戏 AI 产品方向的同事，想和你聊聊这个岗位。")],
     [t("Game AI", "游戏 AI"), t("Hi Grant, how do you tell when a game AI is fun to play against?", "Grant，你好！你会怎么判断一个游戏 AI 对手玩起来有没有意思？")],
     [t("Projects", "项目交流"), t("Hi Grant, I tried one of your projects and wanted to share something I noticed.", "Grant，你好！我试了你的一个项目，有个小发现想和你聊聊。")],
     [t("Team up", "一起合作"), t("Hi Grant, I’m working on a prototype and would love to compare notes.", "Grant，你好！我正在做一个原型，想和你交流一下思路。")],
@@ -68,7 +69,7 @@ export function PostOffice() {
     <div className="post-desk">
       <div className="post-greeting">
         <h1 id="post-heading">{t("Say hello.", "聊聊吧。")}</h1>
-        <p>{t("Curious about game AI or something I built? Find me on LinkedIn.", "对游戏 AI 或我的项目感兴趣？来 LinkedIn 找我聊聊。")}</p>
+        <p>{t("Hiring for a Game AI team, or curious about my work? Message me on LinkedIn.", "想聊聊游戏 AI 的岗位机会，或对我的项目感兴趣？欢迎在 LinkedIn 联系我。")}</p>
       </div>
       <img className="post-mailbox" src="/studio/mailbox.webp" width="848" height="544" alt="" />
       <div className="post-addresses">
@@ -78,6 +79,7 @@ export function PostOffice() {
           </a>
         )}
       </div>
+      <a className="post-cv read-case" href={href("/resume/")}>{t("View or print my résumé", "查看或打印我的简历")}</a>
     </div>
     <div className="post-paper">
       <div className="post-letterhead">

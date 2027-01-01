@@ -13,6 +13,8 @@ const { StudioProjects } = loadSource(resolve(repository, "src/components/Studio
 const hasChinese = value => /[\u3400-\u9fff]/u.test(value);
 const classificationText = project => `${project.classification.type} · ${project.classification.focus}`;
 const classifications = {
+  evovox: { en: "Computational acoustics · Mechanical speech synthesis", zh: "计算声学 · 机械发声模拟" },
+  peakwindow: { en: "Computer vision · Summit visibility", zh: "计算机视觉 · 山峰可见度" },
   folio: { en: "AI product · Research evidence tracking", zh: "AI 产品 · 研究证据追溯" },
   explainlab: { en: "Systems simulation · Distributed systems reliability", zh: "系统仿真 · 分布式系统可靠性" },
   "nz-electricity-forecasting": { en: "Machine learning · Electricity demand forecasting", zh: "机器学习 · 电力需求预测" },
@@ -35,12 +37,12 @@ function renderGallery(language, hash = "") {
     () => renderToStaticMarkup(createElement(LanguageProvider, { initialLanguage: language }, createElement(StudioProjects, { projects }))));
 }
 
-test("all seven project translations preserve identities, public destinations and technical stacks without mutating the source", () => {
+test("all nine project translations preserve identities, public destinations and technical stacks without mutating the source", () => {
   const before = JSON.stringify(projects);
   assert.deepEqual(Object.keys(projectTranslations).sort(), projects.map(project => project.slug).sort());
   assert.equal(localizeProjects(projects, "en"), projects, "English uses the original verified data");
   const translated = localizeProjects(projects, "zh");
-  assert.equal(translated.length, 7);
+  assert.equal(translated.length, 9);
   for (const [index, project] of projects.entries()) {
     const zh = translated[index];
     for (const key of ["slug", "title", "liveUrl", "sourceUrl", "cover", "coverWidth", "coverHeight", "coverPosition", "coverFit", "featured"]) {
@@ -65,7 +67,7 @@ test("all seven project translations preserve identities, public destinations an
 
 test("every structured case translates all problems, contributions, decisions, evidence and next steps", () => {
   const translated = localizeProjects(projects, "zh");
-  assert.equal(translated.filter(project => project.caseStudy).length, 4);
+  assert.equal(translated.filter(project => project.caseStudy).length, 6);
   for (const [index, project] of projects.entries()) {
     if (!project.caseStudy) continue;
     const study = translated[index].caseStudy;
@@ -119,11 +121,11 @@ test("the real language provider renders each card with a single type sticker, a
     const html = renderGallery(language);
     const data = localizeProjects(projects, language);
     const cards = elements(html, "article");
-    assert.equal(cards.length, 7);
-    assert.equal(new Set(data.map(classificationText)).size, 7);
-    assert.equal(new Set(data.map(project => project.cardSummary.trim())).size, 7);
+    assert.equal(cards.length, 9);
+    assert.equal(new Set(data.map(classificationText)).size, 9);
+    assert.equal(new Set(data.map(project => project.cardSummary.trim())).size, 9);
     assert.equal(elements(html, "h1")[0].text, language === "zh" ? "项目与探索" : "Projects");
-    assert.equal(elements(html, "h2").find(heading => heading.id === "project-gallery-title")?.text, language === "zh" ? "更多项目" : "More projects");
+    assert.equal(elements(html, "h2").find(heading => heading.id === "project-gallery-title")?.text, language === "zh" ? "产品与工程" : "Products & engineering");
     for (const project of data) {
       const card = cards.find(card => card.id === project.slug);
       assert.ok(card.text.includes(project.title));

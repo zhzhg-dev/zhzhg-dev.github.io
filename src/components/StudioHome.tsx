@@ -5,7 +5,7 @@ import { progressAt, simulateTurn } from "../lib/track";
 import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import { AucklandClock } from "./AucklandClock";
 import { WhiteboardExperiment } from "./WhiteboardExperiment";
-import { StudioAbout } from "./StudioAbout";
+import { StudioStory } from "./StudioStory";
 import { useLanguage } from "../i18n";
 import "./studio-home.css";
 
@@ -14,9 +14,9 @@ type StudioSpot = "build" | "think" | "home";
 export function StudioHome() {
   const { t, href } = useLanguage();
   const spots: { id: StudioSpot; label: string; title: string; description: string; href: string; link: string }[] = [
-    { id: "build", label: t("At the screen", "屏幕里的项目"), title: t("From an idea to something useful.", "让想法成为能用的东西。"), description: t("I build research tools, systems experiments, and forecasting projects. AI is most interesting to me when I can put it to the test.", "我做研究工具、系统实验和预测项目。对我来说，AI 最有趣的地方，是把它放进真实的问题里，看看它到底能做到什么。"), href: "/projects/", link: t("Explore my projects", "看看我的项目") },
-    { id: "think", label: t("On the board", "白板上的想法"), title: t("A little mathematical curiosity.", "一点数学上的好奇心。"), description: t("My background is in Information and Computational Science. I like understanding the assumptions behind a model, not just the answer it gives.", "我的本科专业是信息与计算科学。我喜欢弄清楚模型背后的假设，而不只是拿到一个答案。"), href: "/#education-title", link: t("My background", "我的学习背景") },
-    { id: "home", label: t("Auckland time", "奥克兰时钟"), title: t("Auckland, New Zealand.", "新西兰，奥克兰。"), description: t("This is home while I work in game AI and study at the University of Auckland.", "我在这座城市做游戏 AI，也在奥克兰大学读书。"), href: "/#studio-about", link: t("A little more about me", "再了解我一点") },
+    { id: "build", label: t("Game design agent", "游戏策划智能体"), title: t("Inside a design brief", "打开策划案"), description: t("How would you design a racing game for first-time players? Try a fictional design exercise inspired by the work I do.", "如何为第一次接触赛车游戏的玩家设计玩法？试试我为网站独立设计的策划练习。"), href: "#playground", link: t("Try the demo", "试试策划演示") },
+    { id: "think", label: t("On the board", "白板上的想法"), title: t("A little mathematical curiosity.", "一点数学上的好奇心。"), description: t("My background is in Information and Computational Science. I like understanding the assumptions behind a model, not just the answer it gives.", "我的本科专业是信息与计算科学。我喜欢弄清楚模型背后的假设，而不只是拿到一个答案。"), href: "/campus/#education-title", link: t("My background", "我的学习背景") },
+    { id: "home", label: t("Auckland time", "奥克兰时钟"), title: t("A window on New Zealand", "从窗外看新西兰"), description: t("One camera, a mountain and a question: is the summit behind a cloud, or has the light just changed?", "固定机位前的雪山被云遮住了，还是仅仅因为光线变了，就让模型做出了不同判断？"), href: "/projects/#peakwindow", link: t("Explore PeakWindow", "探索 PeakWindow") },
   ];
   const titleId = useId();
   const noteId = useId();
@@ -116,24 +116,12 @@ export function StudioHome() {
         else if (track) toggleTrack(false);
       }}>
       <div className="studio-intro" hidden={track}>
-        <p className="studio-welcome">{t("Hi, make yourself at home.", "嗨，欢迎来我的小工作室。")}</p>
         <h1 id={titleId} translate="no" lang="en" aria-label="Grant">Grant<span className="studio-name-stop">.</span></h1>
         <p className="studio-role">{t("Game AI Product Management", "游戏 AI 产品管理")}</p>
-        <p className="studio-intro__copy">{t("I test how AI plays and build tools for game developers.", "我研究 AI 怎么玩游戏，也为游戏开发者做工具。")}</p>
-        <div className="drive-options">
-          <button type="button" className="open-garage" aria-haspopup="dialog" onClick={()=>setGarage(true)}>
-            <svg viewBox="0 0 30 24" width="28" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="m4 11 3-6q1-2 3-2h10q2 0 3 2l3 6M3 10h24q1.5 0 1.5 3v5H1.5v-5q0-3 1.5-3Zm2 9v2h3v-2m14 0v2h3v-2M6 14h2m14 0h2M13 15h4"/>
-            </svg>
-            {t("3D garage","三维车库")}
-          </button>
-        <button type="button" className="try-track" ref={start} onClick={() => toggleTrack(true)} aria-controls={trackId} aria-expanded={track}>
-          <svg viewBox="0 0 36 25" width="35" height="24" aria-hidden="true">
-            <path d="M4 20Q11 2 17 14T32 5" stroke="currentColor" fill="none" strokeWidth="2.2"/>
-            <circle cx="4" cy="20" r="3.5" fill="#6d7840"/><circle cx="32" cy="5" r="4" fill="#ee850b"/>
-          </svg>
-          {t("Bend lab", "弯道实验")}
-        </button>
+        <p className="studio-intro__copy">{t("I build AI agents and tools for game designers at ", "我在")}<strong>{t("Tencent’s LIGHTSPEED STUDIOS", "腾讯光子工作室群")}</strong>{t(".", "为游戏策划开发 AI 智能体与研发工具。")}</p>
+        <div className="intro-paths">
+          <a href={href("/experience/")}>{t("Explore my work", "了解我的工作")}<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round"><path d="M2 9h13m-5-5 5 5-5 5"/></svg></a>
+          <a href={href("/resume/")}>{t("View résumé", "查看简历")}</a>
         </div>
       </div>
       <div id={trackId} className="room-editor" ref={board} hidden={!track}>
@@ -155,9 +143,31 @@ export function StudioHome() {
               sizes="(max-width: 760px) 162vw, 100vw"
               onLoad={event => { event.currentTarget.dataset.ready = "true"; }} />
           ))}
+          {/* The printed room is unchanged. Hover or open the window to visit the mountain study. */}
+          <svg className="window-pass" viewBox="0 0 1200 675" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <clipPath id="window-panes"><path d="M893 205v-12Q894 96 983 86v120Zm113 1V86q90 8 96 96v24Z"/></clipPath>
+            </defs>
+            <g clipPath="url(#window-panes)">
+              <path fill="#91c8e4" d="M888 83h218v125H888Z"/>
+              <circle cx="1047" cy="130" r="20" fill="#ffe0a8"/>
+              <path fill="#8dadbd" d="m889 174 35-13 41 9 100-17 50 26v38H888Z"/>
+              <path fill="#56748d" d="M880 203l60-32 24-26 13-26 13-3 34 40 38 24 53 15v16H880Z"/>
+              <path fill="#faf3dd" d="m935 176 24-27 17-30 14-3 35 40 22 14-30-8-19-18 7 17-23-29-4 21-7-10-9 21 1-10Z"/>
+              <path fill="#385f68" d="m885 166 20 6 92 31 60-20 48-24v51H884Z"/>
+              <path fill="#fef4d9" opacity=".6" d="M900 156q4-9 14-9 4-9 21-7 12 0 18 12l19 3Zm105 25q31-8 46-7 11-16 31-6l25 11Z"/>
+            </g>
+          </svg>
           <Circuit bend={bend} position={track ? progress : .16} active={track} light={light} paint={paint} onOpen={() => setGarage(true)} />
           {track && <Dashboard bend={bend} progress={progress} />}
           <div className="studio-hotspots" role="group" aria-label={t("Explore my illustrated workspace", "逛逛我的插画工作室")} hidden={track}>
+            <a className="desk-book" href={href("/resume/")} aria-label={t("Read my résumé", "翻开我的简历")}><span>{t("Résumé", "简历")}</span></a>
+            <a className="desk-voice" href={href("/projects/#evovox")} aria-label={t("Listen to EvoVox", "试听 EvoVox")}>
+              <svg aria-hidden="true" viewBox="0 0 70 35" stroke="currentColor" strokeWidth="5" strokeLinecap="round">
+                {[4,10,19,7,28,16,9,3].map((n,i)=><path key={i} d={`M${7+8*i} ${17-n/2}v${n}`} />)}
+              </svg>
+              <span>EvoVox</span>
+            </a>
             {spots.map(item => <button key={item.id} className={`studio-hotspot studio-hotspot--${item.id}`} type="button"
               aria-label={item.id === "think" ? t("Try the whiteboard", "试试白板实验") : item.label}
               aria-haspopup={item.id === "think" ? "dialog" : undefined}
@@ -181,7 +191,7 @@ export function StudioHome() {
       </div>
 
       <aside className="studio-note" id={noteId} aria-label={t("Workspace detail", "工作室小记")} aria-live="polite" hidden={!spot}>
-        {spot && <><button className="studio-note__close" type="button" aria-label={t("Close workspace detail", "关闭工作室小记")} onClick={closeNote}>×</button><h2>{spot.title}</h2>{spot.id === "home" && <AucklandClock />}<p>{spot.description}</p><a href={href(spot.href)}>{spot.link}<span aria-hidden="true">↗</span></a></>}
+        {spot && <><button className="studio-note__close" type="button" aria-label={t("Close workspace detail", "关闭工作室小记")} onClick={closeNote}>×</button><h2>{spot.title}</h2>{spot.id === "home" && <AucklandClock />}<p>{spot.description}</p><a href={href(spot.href)} onClick={() => setSelected(null)}>{spot.link}<span aria-hidden="true">↗</span></a></>}
       </aside>
 
       <div className="lighting" onBlur={event => {
@@ -207,9 +217,21 @@ export function StudioHome() {
       </div>
     </section>
     <nav className="room-extras" aria-label={t("In the studio","工作室导览")}>
-      <a href="#studio-about">{t("About me", "关于我")} ↓</a>
-      <a href="#questions">{t("Explorations", "探索笔记")} ↓</a>
-      <a href="#handbook">{t("Background", "经历手册")} ↓</a>
+        <div className="drive-options">
+          <button type="button" className="open-garage" aria-haspopup="dialog" onClick={()=>setGarage(true)}>
+            <svg viewBox="0 0 30 24" width="28" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m4 11 3-6q1-2 3-2h10q2 0 3 2l3 6M3 10h24q1.5 0 1.5 3v5H1.5v-5q0-3 1.5-3Zm2 9v2h3v-2m14 0v2h3v-2M6 14h2m14 0h2M13 15h4"/>
+            </svg>
+            {t("3D garage","三维车库")}
+          </button>
+        <button type="button" className="try-track" ref={start} onClick={() => toggleTrack(true)} aria-controls={trackId} aria-expanded={track}>
+          <svg viewBox="0 0 36 25" width="35" height="24" aria-hidden="true">
+            <path d="M4 20Q11 2 17 14T32 5" stroke="currentColor" fill="none" strokeWidth="2.2"/>
+            <circle cx="4" cy="20" r="3.5" fill="#6d7840"/><circle cx="32" cy="5" r="4" fill="#ee850b"/>
+          </svg>
+          {t("Bend lab", "弯道实验")}
+        </button>
+        </div>
       <button className="studio-intro__experiment" type="button" aria-haspopup="dialog" aria-expanded={whiteboardOpen} aria-controls={whiteboardId} onClick={event => openWhiteboard(event.currentTarget)}>
         {t("Try the whiteboard", "试试白板实验")}
       </button>
@@ -218,6 +240,6 @@ export function StudioHome() {
     <WhiteboardExperiment id={whiteboardId} open={whiteboardOpen} onClose={() => setWhiteboardOpen(false)} returnFocusRef={whiteboardTriggerRef} />
 
     {garage && <Garage paint={paint} light={light} onPaint={setPaint} onExit={()=>setGarage(false)} />}
-    <StudioAbout />
+    <StudioStory />
   </div>;
 }

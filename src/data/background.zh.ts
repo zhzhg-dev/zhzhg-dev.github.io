@@ -8,7 +8,7 @@ export const backgroundZh = {
       role: "游戏 AI 产品管理实习生",
       organisation: "腾讯光子工作室群",
       period: "2026 年 11 月 16 日 — 至今",
-      summary: "参与 AI 模型与智能体评估，为游戏研发人员开发工具原型。",
+      summary: "参与开发面向游戏策划的 AI 智能体，独立设计智能体角色、初始提问与新手引导方案，三项均获团队采纳。",
       status: "current",
       scope: "工作地点：新西兰奥克兰。",
     },

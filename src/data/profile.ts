@@ -1,3 +1,5 @@
+import { studies } from "./studies";
+
 export type Experience = {
   role: string;
   organisation: string;
@@ -57,7 +59,7 @@ export const profile = {
   name: "Grant",
   alternativeName: "Zhang Zihang",
   headline:
-    "I evaluate AI models and agents and prototype tools for game developers.",
+    "I build AI agents and tools for game designers at Tencent’s LIGHTSPEED STUDIOS.",
   location: "Auckland, New Zealand",
   availability: "Game AI Product Management Intern at Tencent LIGHTSPEED STUDIOS",
   github: "https://github.com/zhzhg-dev",
@@ -71,8 +73,10 @@ export const profile = {
 };
 
 export const navigation = [
-  { label: "About", href: "/", page: "home" },
+  { label: "Home", href: "/", page: "home" },
+  { label: "Experience", href: "/experience/", page: "experience" },
   { label: "Projects", href: "/projects/", page: "projects" },
+  { label: "Campus", href: "/campus/", page: "campus" },
   { label: "Contact", href: "/contact/", page: "contact" },
 ] as const;
 
@@ -81,7 +85,7 @@ export const experience: Experience[] = [
     role: "Game AI Product Management Intern",
     organisation: "Tencent / LIGHTSPEED STUDIOS",
     period: "16 Nov 2026 — Present",
-    summary: "I evaluate AI models and agents and prototype tools for game developers.",
+    summary: "I helped develop an AI agent for game designers, shaping its behaviour, starter questions and onboarding across a game development knowledge platform.",
     status: "current",
     scope: "Based in Auckland, New Zealand.",
   },
@@ -400,6 +404,7 @@ export const projects: Project[] = [
     coverWidth: 1280,
     coverHeight: 720,
   },
+  ...studies,
 ];
 
 export const projectStats = {

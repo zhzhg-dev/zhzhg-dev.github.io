@@ -2,115 +2,161 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
-import { elements, loadSource, renderAt, repository } from "./support/source-harness.mjs";
+import { elements, loadSource, renderAt, repository, treeNodes, treeText, withGlobals } from "./support/source-harness.mjs";
 
 const { default: App } = loadSource(resolve(repository, "src/App.tsx"));
-const { StudioBackground } = loadSource(resolve(repository, "src/components/StudioBackground.tsx"));
-const { experience, education, community, skills, projects } = loadSource(resolve(repository, "src/data/profile.ts"));
+const { experience, education, community, skills, projects, profile } = loadSource(resolve(repository, "src/data/profile.ts"));
 
-function openingTag(markup) { return markup.slice(0, markup.indexOf(">") + 1); }
-function isOpen(markup) { return /\sopen(?:\s|=|>)/.test(openingTag(markup)); }
 function section(html, id) { return elements(html, "section").find(item => item["aria-labelledby"] === id); }
 
-test("the personal display uses readable personal context with one illustrated portrait or project catalogue", () => {
+test("Home features a single Tencent design case, a portrait and three distinct project previews", () => {
   const html = renderAt(App, { page: "home" });
-  const introduction = elements(html, "section").find(item => item.id === "studio-about");
-  assert.ok(introduction);
+  const introduction = section(html, "agent-heading");
+  assert.equal(introduction.id, "studio-about");
   assert.equal(elements(introduction.markup, "h2").length, 1);
   assert.match(introduction.markup, /<img\b[^>]*portrait\.webp[^>]*loading="lazy"/);
   assert.doesNotMatch(introduction.markup, /study-notebook|<canvas\b|<iframe\b/);
-  for (const fact of ["Master of Information Technology", "University of Auckland"]) assert.ok(introduction.text.includes(fact));
-  assert.match(introduction.text, /mathematics/i);
+  for (const fact of ["Tencent", "LIGHTSPEED STUDIOS", "three questions", "onboarding", "adopted"]) {
+    assert.ok(introduction.text.includes(fact), fact);
+  }
+  assert.match(introduction.text, /scripted demo.*No live AI or Tencent software/);
   assert.doesNotMatch(introduction.text, /currently (?:am |working as )?a graduate teaching assistant|and Graduate Teaching Assistant at/i);
-  for (const project of projects) assert.ok(!html.includes(`src="${project.cover}"`), "project evidence images stay on their case page");
+  assert.ok(elements(introduction.markup, "a").some(link => link.href === "/experience/#contributions"));
+  const research = section(html, "research-heading");
+  assert.equal(research.id, "questions");
+  const cases = elements(research.markup, "a").filter(link => link.href.startsWith("/projects/#"));
+  assert.deepEqual(cases.map(link => link.href), ["/projects/#evovox", "/projects/#learn-to-race", "/projects/#peakwindow"]);
+  for (const link of cases) {
+    const project = projects.find(item => item.slug === link.href.split("#")[1]);
+    assert.ok(project.title.startsWith(elements(link.markup, "h3")[0].text));
+    assert.match(link.markup, /<img\b[^>]*loading="lazy"/);
+    assert.ok(elements(link.markup, "p")[0].text.endsWith("?"));
+  }
+  for (const project of projects) {
+    if (project.slug !== "evovox" && project.slug !== "peakwindow") assert.ok(!html.includes('src="' + project.cover + '"'));
+    assert.ok(!html.includes(project.description), "complete cases stay on Projects");
+  }
   assert.doesNotMatch(html, /studio-projects__grid|studio-project-card__cover/);
-  for (const page of ["experience", "contact"]) {
-    assert.doesNotMatch(renderAt(App, { page }), /studio-about-title|studio-now-title|study-notebook|l2r-training-diversity/);
+  for (const page of ["experience", "campus", "contact", "resume"]) {
+    assert.doesNotMatch(renderAt(App, { page }), /agent-heading|research-heading|l2r-training-diversity/);
   }
 });
 
-test("compact Home records lead to the complete Experience record without repeating the STAR details", () => {
+test("Home directs recruiters to the dedicated work record, keeping full outcomes on Experience", () => {
   const html = renderAt(App, { page: "home" });
-  const work = section(html, "work-title");
-  assert.ok(work);
-  assert.equal(elements(work.markup, "article").length, experience.length);
-  assert.equal(elements(work.markup, "details").length, 0);
+  const hero = elements(html, "section").find(item => item.id === "top");
+  const paths = elements(hero.markup, "div").find(item => item.class === "intro-paths");
+  assert.deepEqual(elements(paths.markup, "a").map(item => item.href), ["/experience/", "/resume/"]);
+  assert.equal(section(html, "work-title"), undefined);
+  assert.doesNotMatch(html, /235 likes|155 shares|5 comments|Graduate Teaching Assistant|Multimedia Reporting &amp; Editing Intern/);
   for (const role of experience) {
-    for (const fact of [role.role, role.organisation, role.period, role.summary]) assert.ok(work.text.includes(fact));
-  }
-  assert.equal(elements(work.markup, "dl").length, 0);
-  assert.doesNotMatch(work.text, /235 likes|155 shares|5 comments/);
-  for (const role of experience) {
-    for (const fact of [role.scope, role.story?.situation, role.story?.task, role.story?.action, role.story?.result].filter(Boolean)) {
-      assert.ok(!work.text.includes(fact), "full role details are not repeated on Home");
+    for (const fact of [role.scope, ...Object.values(role.story ?? {})].filter(Boolean)) {
+      assert.ok(!html.includes(fact), "full role details are not repeated on Home");
     }
   }
-  assert.ok(elements(work.markup, "a").some(link => link.href === "/experience/#work-title"));
-  const completeWork = section(renderAt(App, { page: "experience" }), "work-title");
-  assert.ok(completeWork);
-  for (const role of experience) {
-    const entry = elements(completeWork.markup, "article").find(item => item.text.includes(role.role));
-    assert.ok(entry);
-    assert.ok(completeWork.text.includes(role.period));
-    for (const fact of [role.organisation, role.summary, role.scope, ...Object.values(role.story ?? {})].filter(Boolean)) assert.ok(entry.text.includes(fact));
+  const work = section(renderAt(App, { page: "experience" }), "work-title");
+  const entries = elements(work.markup, "article");
+  assert.deepEqual(entries.map(item => item.id), ["tencent", "teaching", "newsroom"]);
+  assert.equal(entries.length, experience.length);
+  for (const [i, job] of experience.entries()) {
+    const entry = entries[i];
+    for (const fact of [job.role, job.period, job.organisation]) assert.ok(entry.text.includes(fact), fact);
+    const disclosures = elements(entry.markup, "details");
+    assert.equal(disclosures.length, job.story ? 1 : 0);
+    if (job.story) {
+      assert.ok(entry.text.includes(job.summary));
+      assert.equal(elements(disclosures[0].markup, "summary")[0].text, "Details & outcomes");
+      assert.ok(disclosures[0].text.includes(job.story.action));
+    }
   }
+  const contributions = elements(work.markup, "div").find(item => item.id === "contributions");
+  assert.deepEqual(elements(contributions.markup, "h3").map(item => item.text), [
+    "The first three questions", "How the agent answers", "Testing the full workflow", "Which models fit game development?",
+  ]);
+  assert.match(contributions.text, /adopted three of my designs/);
+  assert.match(contributions.text, /two briefings with speaker notes/);
+  assert.match(contributions.text, /web and desktop clients/);
+  assert.match(entries[1].text, /about 30 students across two weekly COMPSCI 111 labs/);
+  assert.match(entries[2].text, /credited video on WeChat Channels had 235 likes, 155 shares and 5 comments/);
 });
 
-test("the complete background presents four STAR rows for completed or ongoing work, plus education and volunteering", () => {
-  const html = renderAt(StudioBackground);
-  const work = section(html, "work-title");
-  assert.ok(work);
-  const roles = elements(work.markup, "article");
-  for (const role of experience) {
-    const entry = roles.find(item => item.text.includes(role.role));
-    assert.ok(entry);
-    const disclosures = elements(entry.markup, "details");
-    assert.equal(disclosures.length, role.story ? 1 : 0);
-    if (role.story) {
-      assert.equal(isOpen(disclosures[0].markup), true);
-      assert.match(elements(disclosures[0].markup, "summary")[0]?.text ?? "", /Details & outcomes/);
-      const [story] = elements(disclosures[0].markup, "dl");
-      assert.ok(story);
-      assert.deepEqual(elements(story.markup, "dt").map(item => item.text), ["Context", "Task", "What I did", "Outcome"]);
-      assert.deepEqual(elements(story.markup, "dd").map(item => item.text), [
-        role.story.situation, role.story.task, role.story.action, [role.story.result, role.story.evidenceNote].filter(Boolean).join(" "),
-      ]);
-    }
-  }
+test("Campus keeps both degrees, grouped coursework, all honours, the two reported trips and the editor’s role", () => {
+  const html = renderAt(App, { page: "campus" });
+  assert.equal(section(html, "work-title"), undefined);
   const qualifications = section(html, "education-title");
-  assert.ok(qualifications);
   const degrees = elements(qualifications.markup, "article");
   assert.equal(degrees.length, education.length);
   for (const [index, qualification] of education.entries()) {
     const degree = degrees[index];
-    for (const fact of [qualification.degree, qualification.institution, qualification.period, qualification.detail].filter(Boolean)) {
+    for (const fact of [qualification.degree, qualification.institution, qualification.period]) {
       assert.ok(degree.text.includes(fact), "degree preserves " + fact);
     }
-    const groups = elements(degree.markup, "div").filter(group => group.class === "background-education__group");
-    const expected = [...qualification.courseGroups, ...(qualification.honours ? [{ label: "Honours", courses: qualification.honours }] : [])];
-    assert.deepEqual(groups.map(group => [elements(group.markup, "h4")[0]?.text, elements(group.markup, "li").map(item => item.text)]),
-      expected.map(group => [group.label, group.courses]));
+    const coursework = elements(degree.markup, "details");
+    assert.equal(coursework.length, 1);
+    assert.equal(elements(coursework[0].markup, "summary")[0].text, "Coursework");
+    assert.deepEqual(elements(coursework[0].markup, "dt").map(d => d.text), qualification.courseGroups.map(group => group.label));
+    assert.deepEqual(elements(coursework[0].markup, "dd").map(d => d.text), qualification.courseGroups.map(group => group.courses.join(", ")));
   }
-  const note = elements(html, "aside").find(item => item["aria-labelledby"] === "community-title");
-  assert.ok(note);
+  assert.match(degrees[1].text, /second in my cohort by comprehensive assessment/);
+  const thesis = elements(degrees[1].markup, "a")[0];
+  assert.equal(thesis.href, "/projects/#rumour-propagation");
+  assert.match(thesis.text, /modelling rumour spread with heterogeneous cellular automata/);
+  assert.deepEqual(elements(section(html, "campus-awards").markup, "li").map(item => item.text), education[1].honours);
+  const note = section(html, "community-title");
   assert.deepEqual(elements(note.markup, "h2").map(heading => heading.text), [community.distinction]);
   assert.ok(note.text.includes("Volunteering"));
-  assert.ok(note.text.includes(community.recognition));
-  assert.match(community.recognition, /2022/);
-  assert.doesNotMatch(community.recognition, /2021/);
+  assert.ok(note.text.includes(community.overview));
+  const intro = elements(note.markup, "div").find(group => group.class === "campus-field-intro");
+  assert.match(intro.text, /Gesanghua outreach team.*national award.*2022.*Hongyuan/i);
+  assert.doesNotMatch(intro.text, /2021/);
   const reports = elements(note.markup, "article");
   assert.equal(reports.length, 2);
   assert.equal(community.entries.length, reports.length);
   for (const [index, entry] of community.entries.entries()) {
     const report = reports[index];
+    assert.equal(report.id, entry.id);
     assert.equal(elements(report.markup, "h3")[0]?.text, entry.title);
-    for (const fact of [entry.organisation, entry.period, entry.description, entry.contribution].filter(Boolean)) assert.ok(report.text.includes(fact));
+    for (const fact of [entry.period, entry.description]) assert.ok(report.text.includes(fact));
     const links = elements(report.markup, "a");
     assert.equal(links.length, 1);
     assert.equal(links[0].href, entry.reportUrl);
     assert.equal(links[0].target, "_blank");
     assert.match(links[0].rel, /\b(?:noopener|noreferrer)\b/);
   }
+  assert.match(section(html, "campus-editor").text, /School of Mathematics Student Union.*Hongyuan.*wrote the story/);
+});
+
+test("the printable résumé follows the same roles and evidence and uses the browser print action", () => {
+  const html = renderAt(App, { page: "resume" });
+  const [sheet] = elements(html, "article").filter(item => item.class === "resume-sheet");
+  assert.equal(elements(sheet.markup, "h1")[0].text, "Grant");
+  assert.deepEqual(elements(sheet.markup, "h2").map(heading => heading.text), ["Experience", "Selected projects", "Education & honours", "Skills"]);
+  for (const role of experience) for (const fact of [role.role, role.period]) assert.ok(sheet.text.includes(fact));
+  for (const degree of education) for (const fact of [degree.degree, degree.institution, degree.period]) assert.ok(sheet.text.includes(fact));
+  const links = elements(sheet.markup, "a").map(link => link.href);
+  for (const url of [profile.linkedin, profile.github, "/experience/", "/projects/", "/campus/", "/campus/#community-title"]) {
+    assert.ok(links.includes(url), url);
+  }
+  assert.deepEqual(links.filter(link => link.startsWith("/projects/#")), [
+    "/projects/#learn-to-race", "/projects/#evovox", "/projects/#peakwindow", "/projects/#folio",
+  ]);
+  assert.match(sheet.text, /10 SAC experiments.*20 million simulation steps.*five-person, 48-run study/);
+  assert.match(sheet.text, /mean spectral distance by 4\.8% on 24 unseen words/);
+  assert.match(sheet.text, /JPEG.*\+1\.68 to −0\.17 percentage points/);
+  assert.doesNotMatch(sheet.text, /IELTS|GPA|235 likes/);
+  const { Resume: Printable } = loadSource(resolve(repository, "src/components/Resume.tsx"), { useContext: context => context._currentValue });
+  let printed = 0;
+  withGlobals({ window: { print() { printed++; } } }, () => {
+    const button = treeNodes(Printable()).find(node => node.type === "button");
+    assert.equal(treeText(button), "Print or save PDF");
+    assert.equal(printed, 0);
+    button.props.onClick();
+    assert.equal(printed, 1);
+  });
+  const css = readFileSync(resolve(repository, "src/components/resume.css"), "utf8").split("@media print")[1];
+  assert.match(css, /size:\s*A4 portrait/);
+  assert.match(css, /\.site-header.*\.site-footer.*\.resume-tools.*display:\s*none/);
+  assert.match(css, /\.resume-job.*break-inside:\s*avoid/);
 });
 
 test("all five toolkit groups are directly readable on Projects with no fabricated proficiency scores or persistence", () => {

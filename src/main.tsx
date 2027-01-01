@@ -8,7 +8,8 @@ document.documentElement.classList.add("js");
 
 const requestedPage = document.body.dataset.page;
 const page: PageName =
-  requestedPage === "experience" || requestedPage === "projects" || requestedPage === "contact"
+  requestedPage === "experience" || requestedPage === "projects" || requestedPage === "contact" ||
+  requestedPage === "campus" || requestedPage === "resume"
     ? requestedPage
     : "home";
 
