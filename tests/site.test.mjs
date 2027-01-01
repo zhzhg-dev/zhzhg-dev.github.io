@@ -22,6 +22,14 @@ test("production emits the five primary destinations and the printable résumé"
     assert.ok(sitemap.includes(`<loc>https://zhzhg-dev.github.io${path}</loc>`));
     const fallback = elements(html, "noscript")[0];
     assert.ok(fallback, `provide a fallback on ${path}`);
+    if (["home", "experience", "resume"].includes(page)) {
+      for (const meta of ["name=\"description\"", "property=\"og:description\"", "name=\"twitter:description\""]) {
+        const copy = html.match(new RegExp(meta + '\\s+content="([^"]+)"'))?.[1];
+        assert.match(copy, /agents?/i);
+        assert.match(copy, /frontier model/i);
+        assert.ok(fallback.text.includes(copy));
+      }
+    }
     const fallbackLinks = elements(fallback.markup, "a").map(link => link.href);
     for (const destination of pages) assert.ok(fallbackLinks.includes(destination.path), destination.path);
     if (page !== "home") {
@@ -30,7 +38,7 @@ test("production emits the five primary destinations and the printable résumé"
       assert.match(html, new RegExp(`name="twitter:title" content="${title} \\| Grant"`));
     }
   }
-  assert.match(pages.find(page => page.path === "/projects/").html, /property="og:description" content="Explore EvoVox, L2R and PeakWindow/);
+  assert.match(pages.find(page => page.path === "/projects/").html, /property="og:description" content="Explore nine projects, including L2R autonomous racing, EvoVox mechanical speech and PeakWindow/);
 });
 
 test("the five primary tabs use standalone page addresses with a separate résumé action", () => {
@@ -66,7 +74,7 @@ test("public profile and publication claims stay accurate", () => {
   assert.match(dataSource, /Undergraduate thesis/);
   assert.match(dataSource, /https:\/\/www\.linkedin\.com\/in\/grant-zhang-zahz\//);
   assert.match(dataSource, /game AI/i);
-  assert.match(dataSource, /built on a dataset of 52,608/);
+  assert.match(dataSource, /52,608 electricity-market periods/);
   assert.doesNotMatch(dataSource, /improved performance|production-ready AI|@gmail\.com/);
   assert.doesNotMatch(JSON.stringify(projects), /Tencent|腾讯|LIGHTSPEED STUDIOS|光子工作室群/i, "independent work does not imply an employer affiliation");
   const internship = experience.find(role => /Tencent/i.test(role.organisation));
@@ -75,8 +83,9 @@ test("public profile and publication claims stay accurate", () => {
   assert.equal(internship.role, "Game AI Product Management Intern");
   assert.deepEqual(experience.filter(role => role.status === "current"), [internship]);
   assert.match(internship.summary, /AI agent for game designers/i);
+  assert.match(internship.evaluation, /multimodal reasoning.*C\+\+.*inference costs.*model selection/i);
   assert.equal(internship.story, undefined, "the public contribution case does not invent a STAR outcome");
-  assert.doesNotMatch(internship.summary + (internship.scope ?? ""), /\d+(?:\.\d+)?\s*(?:%|users|players)|launched|shipped|boosted|increased by/i);
+  assert.doesNotMatch(internship.summary + internship.evaluation + (internship.scope ?? ""), /\d+(?:\.\d+)?\s*(?:%|users|players)|launched|shipped|boosted|increased by/i);
   assert.doesNotMatch(JSON.stringify(experience), /scheduled to start|scheduled end|incoming|seeking (?:an? )?internship/i);
   const folio = dataSource.slice(dataSource.indexOf('slug: "folio"'), dataSource.indexOf('slug: "explainlab"'));
   assert.match(folio, /Working preview/);

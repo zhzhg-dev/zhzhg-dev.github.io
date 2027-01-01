@@ -17,12 +17,12 @@ import "./components/atelier.css";
 export type PageName = typeof navigation[number]["page"] | "resume";
 
 const pageMeta = {
-  home: { title: ["Grant | Game AI Product Management", "Grant｜游戏 AI 产品管理"], description: ["I build AI agents and tools for game designers at Tencent’s LIGHTSPEED STUDIOS. Explore my Game AI work, simulations and research.", "我是 Grant，在腾讯光子工作室群参与开发游戏策划智能体。了解我的游戏 AI 产品经历、仿真与研究。"], url: profile.canonicalUrl },
-  experience: { title: ["Experience | Grant", "职业经历｜Grant"], description: ["Building a Game AI agent for designers at Tencent’s LIGHTSPEED STUDIOS, teaching computing at the University of Auckland and reporting for Luoyang TV.", "我的职业经历：在腾讯光子开发游戏策划智能体、在奥克兰大学教授计算机实验课，以及在洛阳广播电视台参与新闻采编。"], url: `${profile.canonicalUrl}experience/` },
-  projects: { title: ["Projects | Grant", "项目｜Grant"], description: ["Explore EvoVox, L2R and PeakWindow: interactive studies of mechanical speech, reinforcement learning and mountain visibility, plus six more projects.", "探索 EvoVox 机械发声、L2R 强化学习赛车与 PeakWindow 雪山观测等九个项目。"], url: `${profile.canonicalUrl}projects/` },
-  campus: { title: ["Campus | Grant", "校园经历｜Grant"], description: ["My studies in mathematics and computing, undergraduate honours and volunteer teaching in western Sichuan.", "我的数学与计算机学习经历、本科荣誉和川西暑期志愿实践。"], url: `${profile.canonicalUrl}campus/` },
-  resume: { title: ["Résumé | Grant", "简历｜Grant"], description: ["Grant’s printable résumé: Game AI product work at Tencent, technical projects, education and honours.", "Grant 的可打印简历：腾讯游戏 AI 产品经历、技术项目、教育与荣誉。"], url: `${profile.canonicalUrl}resume/` },
-  contact: { title: ["Contact | Grant", "联系｜Grant"], description: ["Connect with Grant about Game AI product roles, technical projects and collaboration on LinkedIn or GitHub.", "在 LinkedIn 或 GitHub 联系 Grant，交流游戏 AI 产品岗位、技术项目与合作。"], url: `${profile.canonicalUrl}contact/` },
+  home: { title: ["Grant | Game AI Product Management", "Grant｜游戏 AI 产品管理"], description: ["I build AI agents for game designers and evaluate frontier models at Tencent’s LIGHTSPEED STUDIOS. Explore my Game AI products and research.", "我是 Grant，在腾讯光子工作室群参与研发游戏策划智能体，评测前沿模型在游戏研发中的表现。了解我的游戏 AI 产品经历与技术研究。"], url: profile.canonicalUrl },
+  experience: { title: ["Experience | Grant", "职业经历｜Grant"], description: ["Game AI at Tencent’s LIGHTSPEED STUDIOS: developing an AI agent for game designers and evaluating frontier models for game development.", "在腾讯光子工作室群参与研发游戏策划智能体，评测多模态推理与代码生成能力，为游戏研发团队选择模型提供依据。"], url: `${profile.canonicalUrl}experience/` },
+  projects: { title: ["Projects | Grant", "项目｜Grant"], description: ["Explore nine projects, including L2R autonomous racing, EvoVox mechanical speech and PeakWindow computer vision, with interactive demos and results.", "九个项目的研究方法、交互演示与实验结果，涵盖 L2R 强化学习赛车、EvoVox 机械发声与 PeakWindow 计算机视觉。"], url: `${profile.canonicalUrl}projects/` },
+  campus: { title: ["Campus | Grant", "校园经历｜Grant"], description: ["From mathematics to computer science: Grant’s education, Outstanding Graduate honours and nationally recognised maths outreach in western Sichuan.", "从数学到计算机，了解我的学习经历、本科专业综合测评第 2 名及优秀毕业生荣誉，以及获国家级表彰的川西数学科普实践。"], url: `${profile.canonicalUrl}campus/` },
+  resume: { title: ["Résumé | Grant", "简历｜Grant"], description: ["Grant’s printable résumé: Game AI at Tencent, game design agents, frontier model evaluation, applied research, education and honours.", "Grant 的可打印简历：腾讯游戏策划智能体与前沿模型评测经历、代表性研究项目、教育背景和荣誉。"], url: `${profile.canonicalUrl}resume/` },
+  contact: { title: ["Contact | Grant", "联系｜Grant"], description: ["Contact Grant about Game AI product roles, creative agents, model evaluation and technical collaborations via LinkedIn or GitHub.", "通过 LinkedIn 或 GitHub 联系 Grant，交流游戏 AI 产品岗位、游戏创作智能体、模型评测与技术合作。"], url: `${profile.canonicalUrl}contact/` },
 };
 
 function Header({ page }: { page: PageName }) {
@@ -46,7 +46,7 @@ function ContactPanel() {
   const { t, href } = useLanguage();
   return <section className="studio-signoff" aria-labelledby="contact-title">
     <div><h2 id="contact-title">{t("Let’s talk games.","聊聊游戏吧。")}</h2>
-      <p>{t("Building AI tools for game teams? I’d love to hear what your designers need.","你在为游戏团队做 AI 工具吗？我很想听听你们的策划需要什么。")}</p>
+      <p>{t("Hiring for a Game AI product role? I’d love to hear what your team is building.","正在组建游戏 AI 产品团队？欢迎聊聊你们想做的工具，以及想帮研发团队解决的问题。")}</p>
       <a href={href("/contact/")}>{t("Say hello", "打个招呼")}<span aria-hidden="true"> ↗</span></a>
     </div>
     <div aria-hidden="true" className="signoff-art"/>

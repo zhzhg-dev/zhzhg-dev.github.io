@@ -118,7 +118,7 @@ test("all public page previews share the actual 1200×630 studio artwork and des
   assert.deepEqual([...image.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
   assert.equal(image.readUInt32BE(16), 1200);
   assert.equal(image.readUInt32BE(20), 630);
-  assert.deepEqual(file("dist", "og-grant-studio-track.png"), image);
+  assert.ok(file("dist", "og-grant-studio-track.png").equals(image), "Rebuild after updating the studio preview");
   for (const route of ["", "projects/", "experience/", "campus/", "resume/", "contact/"]) {
     const html = file("dist", `${route}index.html`).toString();
     const metadata = [...html.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag));

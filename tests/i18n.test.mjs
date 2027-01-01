@@ -74,16 +74,16 @@ test("localized internal addresses retain route, query and project hash without 
 
 const pageCopy = {
   home: {
-    zh: ["游戏 AI 产品管理", "腾讯光子工作室群", "游戏策划智能体", "竞品研究与多模态创作", "了解我的工作", "查看简历", "EvoVox", "L2R", "PeakWindow"],
-    en: ["Game AI Product Management", "Tencent’s LIGHTSPEED STUDIOS", "Game Design Agent", "studio’s collective knowledge", "Explore my work", "View résumé", "EvoVox", "L2R", "PeakWindow"],
+    zh: ["游戏 AI 产品管理", "腾讯光子工作室群", "游戏策划智能体", "前沿模型评测", "推理成本", "了解我的工作", "查看简历", "EvoVox", "L2R", "PeakWindow"],
+    en: ["Game AI Product Management", "Tencent’s LIGHTSPEED STUDIOS", "Game Design Agent", "Frontier Model Evaluation", "model selection", "Explore my work", "View résumé", "EvoVox", "L2R", "PeakWindow"],
   },
   experience: {
-    zh: ["游戏策划智能体", "假想策划案例", "腾讯光子工作室群", "职责与成果", "研究生助教", "融媒采编", "奥克兰大学", "洛阳广播电视台"],
-    en: ["Game Design Agent", "A fictional racing game", "Tencent / LIGHTSPEED STUDIOS", "Details & outcomes", "Graduate Teaching Assistant", "Multimedia Reporting & Editing Intern", "University of Auckland", "Luoyang Radio and Television Station"],
+    zh: ["游戏策划智能体", "假想策划案例", "腾讯光子工作室群", "前沿模型评测", "从采访到成片", "研究生助教", "融媒采编", "奥克兰大学", "洛阳广播电视台"],
+    en: ["Game Design Agent", "A fictional racing game", "Tencent / LIGHTSPEED STUDIOS", "Frontier Model Evaluation", "Behind the story", "Graduate Teaching Assistant", "Multimedia Reporting & Editing Intern", "University of Auckland", "Luoyang Radio and Television Station"],
   },
   campus: {
     zh: ["校园与荣誉", "教育背景", "本科荣誉", "志愿活动", "信息技术硕士", "西南民族大学", "国家级优秀团队", "学生会宣传部负责人"],
-    en: ["Campus & honours", "Education", "Undergraduate honours", "Volunteering", "Master of Information Technology", "Southwest Minzu University", "National Outstanding Team", "Head of Publicity, Student Union"],
+    en: ["Campus & honours", "Education", "Undergraduate honours", "Volunteering", "Master of Information Technology", "Southwest Minzu University", "National Outstanding Team", "Head of Communications, Student Union"],
   },
   projects: {
     zh: ["项目与探索", "试听元音、比较赛车智能体，或拖动时间轴观察云层。", "EvoVox", "PeakWindow", "Folio", "产品与工程", "项目归档", "ExplainLab", "L2R Autonomous Racing", "查看详情", "在线体验", "源代码", "打个招呼", "我的工具箱", "产品与评估"],
@@ -94,8 +94,8 @@ const pageCopy = {
     en: ["Say hello.", "A conversation", "Code & experiments", "Game AI", "LinkedIn", "GitHub", "View or print my résumé", "Hiring"],
   },
   resume: {
-    zh: ["游戏 AI 产品管理实习生", "打印或另存为 PDF", "代表项目", "教育背景与荣誉", "专业技能", "游戏策划智能体", "游戏机制", "优秀毕业生", "国家级优秀团队"],
-    en: ["Game AI Product Management Intern", "Print or save PDF", "Selected projects", "Education & honours", "Skills", "AI agent for game designers", "gameplay mechanics", "Outstanding Graduate", "National Outstanding Team"],
+    zh: ["游戏 AI 产品管理实习生", "打印或另存为 PDF", "代表项目", "教育背景与荣誉", "专业技能", "游戏策划智能体", "前沿模型评测", "推理成本", "优秀毕业生", "国家级优秀团队"],
+    en: ["Game AI Product Management Intern", "Print or save PDF", "Selected projects", "Education & honours", "Skills", "AI agent for game designers", "frontier models", "inference costs", "Outstanding Graduate", "National Outstanding Team"],
   },
 };
 
@@ -137,13 +137,13 @@ for (const page of Object.keys(pageCopy)) {
 
 test("only Campus has the bilingual education index with real, keyboard-focusable targets", () => {
   for (const [language, label, links] of [
-    ["en", "On this page", ["Education", "Honours", "Volunteering"]],
-    ["zh", "本页导航", ["教育背景", "荣誉", "志愿活动"]],
+    ["en", "On this page", ["Education", "Honours", "Volunteering", "Leadership"]],
+    ["zh", "本页导航", ["教育背景", "荣誉", "志愿活动", "学生工作"]],
   ]) {
     const html = renderPage("campus", language);
     const index = elements(html, "nav").find(nav => nav["aria-label"] === label);
     assert.ok(index);
-    const anchors = ["education-title", "honours", "community-title"];
+    const anchors = ["education-title", "honours", "community-title", "leadership"];
     assert.deepEqual(elements(index.markup, "a").map(link => [link.href, link.text]),
       anchors.map((id, i) => ["#" + id, links[i]]));
     const targets = [...elements(html, "h2"), ...elements(html, "section")];
@@ -175,6 +175,30 @@ test("old work and education bookmarks preserve language and queries at the new 
   }
 });
 
+test("both Tencent workstreams are visible and directly addressable in each language", () => {
+  for (const language of ["en", "zh"]) {
+    const zh = language === "zh";
+    const home = renderPage("home", language);
+    const hero = elements(home, "section").find(item => item.id === "top");
+    assert.match(hero.text, zh ? /游戏策划智能体.*评测前沿模型/ : /AI agents.*evaluate frontier models/i);
+    const links = elements(home, "a").map(item => item.href);
+    const work = renderPage("experience", language);
+    const focus = elements(work, "div").find(item => item.class === "career-focus");
+    const sections = elements(focus.markup, "section");
+    assert.deepEqual(sections.map(item => item.id), ["game-design-agent", "model-evaluation"]);
+    assert.deepEqual(elements(focus.markup, "h2").map(item => item.text),
+      zh ? ["游戏策划智能体", "前沿模型评测"] : ["Game Design Agent", "Frontier Model Evaluation"]);
+    for (const { id } of sections) assert.ok(links.includes(localizedHref("/experience/#" + id, language)));
+    assert.match(sections[1].text, zh ? /战斗录像.*C\+\+.*基准成绩.*失败案例.*推理成本/ : /combat clip.*C\+\+.*benchmark scores.*fail.*inference cost/i);
+    const job = elements(renderPage("resume", language), "div").find(item => item.class === "resume-job");
+    const bullets = elements(job.markup, "li");
+    assert.equal(bullets.length, 2);
+    assert.match(bullets[0].text, zh ? /游戏策划智能体/ : /agent for game designers/);
+    assert.match(bullets[1].text, zh ? /前沿模型评测.*模型选型/ : /frontier models.*model selection/);
+    assert.doesNotMatch(plainText(home + work + job.markup), /\bPPTs?\b|汇报材料|同时关注|not publicly named|名称不公开/i);
+  }
+});
+
 test("the bilingual hero identifies Tencent; Experience and Résumé keep the full role and changeover", () => {
   const expectedCopy = {
     en: { employer: /Tencent/i, title: "Game AI Product Management Intern", start: "16 Nov 2026 — Present", scope: /agents?/i, teaching: "Graduate Teaching Assistant", end: /Jul(?:y)? 2026.*16 Nov(?:ember)? 2026/ },
@@ -202,8 +226,9 @@ test("the bilingual hero identifies Tencent; Experience and Résumé keep the fu
       assert.match(internship.text, copy.employer);
       assert.ok(internship.text.includes(copy.start));
       assert.match(internship.text, copy.scope);
-      assert.match(internship.text, language === "zh" ? /竞品研究与多模态创作/ : /competitive research and multimodal creation/i);
-      assert.doesNotMatch(internship.text, /采纳|开场问题|人设|新手引导|汇报材料|starter questions|onboarding cards|persona prompt|briefings/i);
+      assert.match(internship.text, language === "zh" ? /竞品研究.*(?:图文提案|概念图)/ : /competitive research.*concept art/i);
+      assert.match(internship.text, language === "zh" ? /前沿模型评测.*多模态推理.*推理成本/ : /frontier model.*multimodal reasoning.*inference cost/i);
+      assert.doesNotMatch(internship.text, /PPT|slideshows|例会|采纳|开场问题|人设|新手引导|汇报材料|starter questions|onboarding cards|persona prompt|briefings/i);
       assert.doesNotMatch(internship.markup, /<details\b|<dl\b|\d+\s*[%％]/, "no unsupported business outcomes");
       assert.ok(teaching.text.includes(copy.teaching));
       assert.match(teaching.text, copy.end);
@@ -326,14 +351,14 @@ test("only Experience expands teaching and television outcomes in both languages
     en: {
       media: "Multimedia Reporting & Editing Intern",
       teaching: "Graduate Teaching Assistant",
-      disclosure: "Details & outcomes",
-      evidence: ["three months", "Luoyang TV’s local news bulletin", "Erlitou", "interviews", "voice-over", "credited video on WeChat Channels had 235 likes, 155 shares and 5 comments"],
-      teachingEvidence: ["about 30 students", "two weekly COMPSCI 111 labs", "Open Lab", "traced errors"],
+      disclosure: ["Behind the story", "How I taught debugging"],
+      evidence: ["three months", "Luoyang TV’s local news bulletin", "Erlitou", "interviews", "voice-over", "credits me as an intern", "235 likes, 155 shares and 5 comments", "WeChat Channels"],
+      teachingEvidence: ["about 30 students", "two weekly COMPSCI 111 labs", "Open Lab", "trace errors"],
     },
     zh: {
       media: "融媒采编",
       teaching: "研究生助教",
-      disclosure: "职责与成果",
+      disclosure: ["从采访到成片", "我的调试教学方法"],
       evidence: ["三个月", "洛阳电视台《新闻联播》", "二里头绿松石龙形器", "采访", "配音", "「洛阳融媒」微信视频号获 235 次点赞、155 次转发和 5 条评论"],
       teachingEvidence: ["两组 COMPSCI 111 实验课", "约 30 名学生", "Open Lab", "定位报错"],
     },
@@ -348,7 +373,7 @@ test("only Experience expands teaching and television outcomes in both languages
       assert.ok(detail);
       const disclosures = elements(detail.markup, "details");
       assert.equal(disclosures.length, 1);
-      assert.equal(elements(disclosures[0].markup, "summary")[0].text, expected.disclosure);
+      assert.equal(elements(disclosures[0].markup, "summary")[0].text, expected.disclosure[title === expected.media ? 0 : 1]);
       for (const fact of title === expected.media ? expected.evidence : expected.teachingEvidence) {
         assert.ok(detail.text.includes(fact), language + " outcome includes " + fact);
       }
@@ -426,11 +451,11 @@ test("Campus leads with the team award and keeps the official field reports and 
     assert.ok(!reports[1].text.includes(expected.honour), "the earlier 2021 trip is not attributed the 2022 team award");
     if (language === "zh") {
       assert.match(reports[0].text, /科普.*撰写/);
-      assert.match(leadership.text, /学生会宣传部负责人.*红原.*全程.*学院官网/);
+      assert.match(leadership.text, /学生会宣传部负责人.*全程.*红原.*学院官网/);
       assert.doesNotMatch(reports[1].text, /撰写|执笔/);
     } else {
       assert.match(reports[0].text, /mathematics.*my Hongyuan report/i);
-      assert.match(leadership.text, /publicity.*School of Mathematics.*Hongyuan.*wrote/i);
+      assert.match(leadership.text, /communications.*School of Mathematics.*Hongyuan.*wrote/i);
       assert.doesNotMatch(reports[1].text, /wrote|authored/i);
     }
     assert.doesNotMatch(card.text, /Official award list|查看全国优秀团队名单|party history|ideological education|党史|思想政治|政治学习/i);

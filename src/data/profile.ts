@@ -5,6 +5,7 @@ export type Experience = {
   organisation: string;
   period: string;
   summary: string;
+  evaluation?: string;
   status?: "current";
   scope?: string;
   story?: {
@@ -59,14 +60,14 @@ export const profile = {
   name: "Grant",
   alternativeName: "Zhang Zihang",
   headline:
-    "I build AI agents and tools for game designers at Tencent’s LIGHTSPEED STUDIOS.",
+    "I build AI agents for game designers and evaluate frontier models at Tencent’s LIGHTSPEED STUDIOS.",
   location: "Auckland, New Zealand",
   availability: "Game AI Product Management Intern at Tencent LIGHTSPEED STUDIOS",
   github: "https://github.com/zhzhg-dev",
   linkedin: "https://www.linkedin.com/in/grant-zhang-zahz/",
   canonicalUrl: "https://zhzhg-dev.github.io/",
   about: [
-    "I’m a Game AI Product Management Intern at Tencent’s LIGHTSPEED STUDIOS in Auckland and a Master of Information Technology student at the University of Auckland.",
+    "At Tencent’s LIGHTSPEED STUDIOS, I work on a game design agent and evaluate frontier models for game development. I’m also pursuing a Master of Information Technology at the University of Auckland.",
     "Outside work, I build tools like Folio, a research workspace that keeps each finding connected to its source. At university, I compared reinforcement learning policies on unfamiliar simulated racetracks with the L2R team.",
     "Teaching introductory computing taught me to ask where an explanation stops making sense. I bring the same question to the tools I build.",
   ],
@@ -85,7 +86,8 @@ export const experience: Experience[] = [
     role: "Game AI Product Management Intern",
     organisation: "Tencent / LIGHTSPEED STUDIOS",
     period: "16 Nov 2026 — Present",
-    summary: "Co-developed an AI agent for game designers that brings project knowledge, competitive research and multimodal creation into one workspace. Designers can trace the reasoning behind earlier decisions, compare gameplay mechanics and develop illustrated design proposals.",
+    summary: "Co-developed an AI agent for game designers that connects studio knowledge, competitive research and concept art to turn gameplay ideas into illustrated proposals for review.",
+    evaluation: "Evaluated frontier models on multimodal reasoning and Unreal Engine C++ tasks. Compared benchmark scores, failure cases and inference costs to guide model selection.",
     status: "current",
     scope: "Based in Auckland, New Zealand.",
   },
@@ -93,11 +95,11 @@ export const experience: Experience[] = [
     role: "Graduate Teaching Assistant",
     organisation: "University of Auckland · School of Computer Science",
     period: "Jul 2026 — 16 Nov 2026",
-    summary: "Supported about 30 students across two weekly COMPSCI 111 labs and helped students troubleshoot during drop-in Open Lab sessions.",
+    summary: "Taught about 30 students across two weekly COMPSCI 111 labs. In Open Lab, I coached students to read error messages, isolate the cause and test a fix independently.",
     story: {
       situation: "Students in introductory computing labs arrived with different levels of programming experience.",
       task: "Help students understand lab and assignment instructions, get their tools working, and troubleshoot independently.",
-      action: "Walked students through web basics, file systems and introductory programming in lab. In Open Lab, broke down assignment instructions, helped set up software and traced errors with students step by step.",
+      action: "I taught web fundamentals, file systems and introductory programming. In drop-in sessions, I helped students break down assignment requirements and trace errors from their development setup to the code itself.",
       result: "Provided hands-on support to about 30 students across two weekly COMPSCI 111 lab groups, in addition to drop-in Open Lab support.",
     },
   },
@@ -105,11 +107,11 @@ export const experience: Experience[] = [
     role: "Multimedia Reporting & Editing Intern",
     organisation: "Luoyang Radio and Television Station · Multimedia Centre",
     period: "Jan 2024 — Mar 2024",
-    summary: "Spent three months supporting Luoyang TV’s local news bulletin and digital reporting, including a credited short video about Erlitou’s turquoise dragon artefact.",
+    summary: "Over three months, I worked on Luoyang TV’s local news bulletin and short-form reporting. Our video on Erlitou’s turquoise dragon, which credits me as an intern, drew 235 likes, 155 shares and 5 comments on Luoyang Rongmei’s WeChat Channels account.",
     story: {
       situation: "The Multimedia Centre produced both Luoyang TV’s local news bulletin and short stories for digital platforms.",
       task: "Support reporters and producers with reporting and editing for TV and digital stories, preparing material for broadcast deadlines.",
-      action: "Assisted with interviews, scripts, voice-over and audio/video editing. Checked footage selection, running time, audio quality and delivery files with the production team.",
+      action: "I worked on interviews, scripts, voice-over and editing, matching narration to footage and checking pacing and sound with the production team.",
       result: "Contributed to Luoyang TV’s local news bulletin and received an intern credit on the Erlitou video. The Luoyang Rongmei WeChat Channels post showed 235 likes, 155 shares and 5 comments when captured.",
       evidenceNote: "Source: Luoyang Rongmei on WeChat Channels. The counts describe this post at the time of capture, not my individual performance.",
     },
@@ -123,37 +125,37 @@ export const projects: Project[] = [
     classification: { type: "AI product", focus: "Research evidence tracking" },
     status: "Working preview",
     description:
-      "A research workspace for collecting passages, comparing options, and producing briefs with versioned citations. It combines bilingual passage retrieval, optional on-device AI, and explicit review workflows, with local storage and optional manual cloud backups.",
+      "Folio is a local-first research workspace. It connects bilingual passage search, side-by-side comparisons and editable briefs through versioned citations. On-device AI and manual cloud backups are optional.",
     shortDescription:
-      "Turn source material into research you can revisit, without losing the passages behind a finding.",
-    cardSummary: "Compare sources and write briefs you can trace back to the original passages.",
+      "When a source changes, Folio shows which findings need a second look and preserves the evidence behind the original brief.",
+    cardSummary: "Trace a research brief back to the exact passage, page and version behind each finding.",
     caseStudy: {
       problem:
-        "Research gets difficult to trust when a conclusion is separated from its original passage, or when a revised source silently changes what a document appears to support.",
+        "A report can change after a team has made a decision. How can a reviewer reconstruct what the team knew at the time and find the conclusions that need revisiting?",
       contribution:
-        "My focus is the research workflow: connecting questions, exact source passages, comparisons, and an editable brief, while making review and revision explicit product decisions.",
+        "I designed Folio around the citation. A researcher can search in English or Chinese, compare evidence for competing options, then carry the original passages into an editable brief.",
       decisions: [
         {
-          title: "Keep evidence attached to its version",
-          body: "A citation retains its original passage, page, and source revision. A newer source can flag connected work for review without overwriting the earlier evidence or authored writing.",
+          title: "Pin each citation to a source version",
+          body: "Folio stores the passage, page and revision together. A new edition flags linked findings for review without overwriting the original evidence or the author’s text.",
         },
         {
-          title: "Make AI optional, and review human",
-          body: "The core workspace works without a model. Experimental on-device AI is enabled separately; generated text and suggested evidence do not become verified findings automatically.",
+          title: "Separate AI suggestions from verification",
+          body: "The workspace runs without a model. With optional on-device AI, a human reviewer still decides whether the suggested text and evidence support a finding.",
         },
       ],
       evidence: [
         {
-          title: "A reviewable path from source to brief",
-          body: "The working preview supports source-linked findings, comparison work, explicit brief updates, and document snapshots. Source changes remain visible as review work rather than silently rewriting conclusions.",
+          title: "Review a change before updating the brief",
+          body: "In the working preview, reviewers can inspect flagged findings alongside their sources, compare options and decide when to update the brief. Document snapshots preserve earlier drafts.",
         },
         {
-          title: "Clear boundaries around storage and access",
-          body: "Local work needs no account. Cloud project backups are optional and manual, not real-time collaboration. Public source code does not make the owner-only hosted workspace a public demo.",
+          title: "Local by default",
+          body: "Local projects require no account. Manual cloud backups preserve a copy, not a shared live session. The code is public; the hosted workspace is for the owner, not a public demo.",
         },
       ],
       next:
-        "Continue testing larger research workspaces and recovery paths, and evaluate optional AI suggestions without confusing retrieval quality with the truth of a conclusion.",
+        "Test recovery on larger workspaces and score AI suggestions on two separate questions: did the model find a relevant passage, and does that passage support the claim?",
     },
     decisionTitle: "Review stays a human decision",
     decision:
@@ -181,37 +183,37 @@ export const projects: Project[] = [
     classification: { type: "Systems simulation", focus: "Distributed systems reliability" },
     status: "Live systems lab",
     description:
-      "An interactive lab that makes retry storms, cache stampedes, and queue overload visible. A deterministic simulation engine gives two strategies the same seeded workload, so users can change a policy, replay the outcome, and inspect the trade-offs. Reproducible scenario links and bilingual explanations make experiments easy to share and discuss.",
+      "ExplainLab simulates retry storms, cache stampedes and overloaded queues. Its deterministic engine runs two strategies on the same traffic, with bilingual explanations and shareable links that reproduce the experiment.",
     shortDescription:
-      "See when retries prevent recovery, why cache misses pile up, and what happens when a queue accepts too much work.",
-    cardSummary: "Compare retries, caches, and queues under the same load to see where systems break down.",
+      "When a service slows down, does retrying help it recover or keep it overloaded? Replay the same traffic under two policies and watch the requests diverge.",
+    cardSummary: "Replay a traffic spike to see how retries, caches and queues affect recovery.",
     caseStudy: {
       problem:
-        "A retry, a larger queue, or another cache fetch can look helpful in isolation. It is harder to see how those choices interact under pressure—or whether two strategies received a fair comparison.",
+        "A queue can appear faster simply because it rejects more requests. Comparing two policies requires the same traffic and an account of what happened to every request.",
       contribution:
-        "My focus is connecting the systems model to the learning experience: a deterministic simulation workflow, controls that reveal cause and effect, and explanations that keep the model’s assumptions visible.",
+        "I built a deterministic discrete-event simulator and a timeline that shows where two policies start to diverge. Changing one policy lets a reader trace its effects on the queue, latency and failures.",
       decisions: [
         {
           title: "Compare policies on the same workload",
-          body: "Both strategies receive shared seeded arrivals and service costs. Retry randomness is kept separate, so a policy change does not quietly change the demand used to judge it.",
+          body: "A shared seed fixes request arrivals and service costs. A separate random stream controls retries, so changing the retry policy leaves the original workload intact.",
         },
         {
-          title: "Show the requests that did not succeed",
-          body: "Failures, rejections, and pending work stay visible beside successful-request latency. A faster-looking average should not hide work that never completed.",
+          title: "Count unfinished requests",
+          body: "The timeline pairs successful-request latency with failures, rejections and pending work. A drop in average latency is easier to interpret when the missing requests are visible.",
         },
       ],
       evidence: [
         {
           title: "Three experiments you can replay",
-          body: "The live lab covers retry storms, cache stampedes, and queue overload. Visitors can change parameters, inspect the timeline, and share a versioned scenario URL with its seed.",
+          body: "Change a retry, cache or queue setting and share the resulting timeline. The scenario link includes the version and seed so another reader can replay the same experiment.",
         },
         {
-          title: "An explanation, not a production benchmark",
-          body: "The model deliberately simplifies real systems: it omits network delays and real distributed coordination, and the cache experiment models one hot key. A useful lesson is not a universal policy recommendation.",
+          title: "A teaching model, not a production benchmark",
+          body: "The simulator isolates policy behaviour by omitting network delays and distributed coordination. The cache experiment follows a single hot key.",
         },
       ],
       next:
-        "Use feedback to improve the explanations and model boundaries before adding more experiments. Circuit breakers and other extensions remain ideas, not claims about existing features.",
+        "Use feedback on the replay and explanations to refine the model before testing a new scenario such as circuit breakers.",
     },
     decisionTitle: "Both strategies get the same workload",
     decision:
@@ -239,37 +241,37 @@ export const projects: Project[] = [
     classification: { type: "Machine learning", focus: "Electricity demand forecasting" },
     status: "Live ML demo",
     description:
-      "An end-to-end forecasting project built on a dataset of 52,608 New Zealand electricity-market periods. It predicts Upper North Island demand across four horizons, estimates wholesale price-spike risk, and presents uncertainty and explanations in a historical-data dashboard. The selected 1-hour model achieved 76.9% lower MAE than the previous-week baseline on the 2025 H2 holdout.",
+      "I built a forecasting pipeline for New Zealand’s Upper North Island using 52,608 electricity-market periods. The dashboard compares demand forecasts across four horizons, estimates wholesale price-spike risk and explains uncertainty using historical data.",
     shortDescription:
-      "Explore electricity-demand forecasts for New Zealand’s Upper North Island, with forecast uncertainty and errors visible beside the result.",
-    cardSummary: "Explore historical forecasts and errors for electricity demand in the upper North Island.",
+      "On the July–December 2025 holdout, my one-hour demand forecast for New Zealand’s Upper North Island cut mean absolute error by 76.9% against the same hour a week earlier.",
+    cardSummary: "On the 2025 H2 holdout, one-hour demand MAE fell 76.9% against the previous-week baseline.",
     caseStudy: {
       problem:
-        "New Zealand electricity demand follows daily and weekly rhythms, but weather and changing consumption make those patterns imperfect. Rare price spikes also make a reassuring headline score easy to misread.",
+        "Last week’s demand is a useful benchmark until weather or consumption patterns change. A separate question is how often a price-spike warning is right when spikes are rare.",
       contribution:
-        "My focus is the end-to-end pipeline: validating market and weather inputs, engineering time-aware features, comparing models with simple baselines, and making errors and uncertainty inspectable in a dashboard.",
+        "I built a reproducible pipeline from market and weather data to a forecast dashboard. It validates inputs, builds time-aware features and compares each model with simple baselines, down to errors during peak demand.",
       decisions: [
         {
           title: "Keep future information out of model selection",
-          body: "Features use information available at the prediction origin. Expanding time blocks support model selection; July–December 2025 is reserved as an untouched final holdout—later, unseen data for evaluation—rather than being mixed into a random split.",
+          body: "Each forecast uses only information available at the time. I selected models on expanding time windows and reserved July–December 2025 for the final evaluation.",
         },
         {
-          title: "Treat uncertainty and rare events honestly",
-          body: "The dashboard presents empirical intervals and forecast errors alongside predictions. Price-spike evaluation keeps precision, recall, prevalence, and false alarms visible instead of relying on ROC-AUC alone.",
+          title: "Show the cost of false alarms",
+          body: "The dashboard pairs demand forecasts with empirical intervals and errors. For price spikes, I report precision, recall, event frequency and false alarms alongside ROC-AUC.",
         },
       ],
       evidence: [
         {
-          title: "A measurable historical comparison",
-          body: "On the 2025 H2 holdout, the selected 1-hour demand model recorded 17.2 MW MAE (mean absolute error): 76.9% lower than the previous-week baseline. That result describes a particular horizon, baseline, region, and time period—not future operational accuracy.",
+          title: "17.2 MW mean absolute error at one hour",
+          body: "On the 2025 H2 holdout, the selected one-hour model recorded 17.2 MW MAE for the Upper North Island, 76.9% below the previous-week baseline.",
         },
         {
-          title: "The difficult cases stay visible",
-          body: "The repository includes error-slice analysis and a reproducible data pipeline. High-demand periods are a documented weakness, while rare-event prevalence changes limit how price-spike scores transfer across market regimes.",
+          title: "Peak demand remains a challenge",
+          body: "The repository’s error breakdown shows where forecasts struggle during high demand. Changes in the frequency of price spikes also make warning scores harder to compare across market conditions.",
         },
       ],
       next:
-        "Evaluate archived weather forecasts and rolling-origin retraining before considering operational use. The live application remains a historical demonstration, not a live forecast or market-advice product.",
+        "Test archived weather forecasts and rolling retraining. The dashboard is a historical demonstration, not a live forecast or a source of market advice.",
     },
     decisionTitle: "Evaluate on later, unseen data",
     decision:
@@ -298,39 +300,39 @@ export const projects: Project[] = [
     description:
       "Training-Track Diversity for Zero-Shot Autonomous Racing: Comparing PPO and SAC. A five-person University of Auckland COMPSCI 760 research project in Semester Two 2026, with experiments, the final report and presentation complete. The team conducted 48 training runs across four training-pool sizes, three random seeds and two configurations, targeting approximately 2 million environment steps per run. All evaluation took place in F1TENTH simulation, including tests on real-circuit maps; there was no physical vehicle deployment.",
     shortDescription:
-      "Can a racing agent handle tracks it has never trained on? Our team compared PPO and SAC to study how training-track diversity affects zero-shot generalisation.",
-    cardSummary: "Test whether varied training tracks help PPO and SAC drive on unfamiliar simulated racetracks.",
+      "In our 48-run study, the team results showed that SAC agents in Grid A covered more of an unfamiliar circuit after training on 100 tracks instead of one. The ranking of PPO and SAC changed with the simulation settings.",
+    cardSummary: "Does training on 100 tracks instead of one help racing agents handle an unfamiliar circuit?",
     caseStudy: {
       problem:
-        "A fast lap on a familiar track does not tell us how a racing policy will behave elsewhere. Our five-person COMPSCI 760 team investigated whether training on more varied tracks helps PPO and SAC drive unfamiliar tracks without further training.",
+        "A racing agent can memorise a circuit. Our five-person team tested whether PPO and SAC could transfer to new layouts without extra training, holding the target step budget constant.",
       contribution:
-        "I executed 10 SAC training runs—4 in Grid A and 6 in Grid B—totalling approximately 20 million environment steps. I checked my Windows setup, recorded training progress and handed results to the team. I also authored Section II (Related Work) of the final report and helped organise the presentation narrative and slide content. The full 48-run study, training framework and overall findings are team results, not my individual output.",
+        "I completed 10 SAC training runs across Grid A (4) and Grid B (6), totalling about 20 million environment steps. I verified the Windows training setup and documented progress and results for our team. I wrote Section II (Related Work) and worked with teammates on the presentation narrative and slides.",
       decisions: [
         {
-          title: "Compare diversity under a shared target budget",
-          body: "The team compared PPO and SAC with training pools of 1, 5, 20 and 100 tracks, using three random seeds and two configurations. Each run targeted about 2 million environment steps, so greater track variety was not simply a larger target interaction budget.",
+          title: "Vary the tracks, hold the budget steady",
+          body: "We tested PPO and SAC on pools of 1, 5, 20 and 100 tracks across three random seeds and two configurations. Each run targeted roughly 2 million environment steps.",
         },
         {
-          title: "Evaluate beyond the training tracks",
-          body: "The study used 10 validation tracks for tuning and checkpoint selection, then tested on 20 unseen synthetic tracks and 23 real-circuit maps in simulation. Reporting both configurations and seed variation mattered more than choosing one impressive replay.",
+          title: "Test zero-shot transfer on 43 layouts",
+          body: "We used 10 validation tracks for tuning and checkpoint selection, then tested in F1TENTH simulation on 20 unseen synthetic tracks and 23 real-circuit maps. We compared results across seeds and configurations.",
         },
       ],
       evidence: [
         {
-          title: "A measured gain, with the metric kept explicit",
-          body: "In the team’s Grid A results, SAC’s mean fractional-lap progress on real-circuit maps increased from 0.11 to 0.68 as the training pool expanded from 1 to 100 tracks. This is progress around a lap in simulation, not a full-lap success rate or evidence of physical driving.",
+          title: "Grid A: SAC covered more of each lap",
+          body: "With 100 training tracks instead of one, SAC’s mean fractional-lap progress rose from 0.11 to 0.68 on simulated real-circuit maps and from 0.16 to 0.75 on unseen synthetic tracks. This measures distance around a lap, not full-lap success rate.",
         },
         {
-          title: "No universal algorithm winner",
-          body: "Algorithm rankings changed between Grid A and Grid B. The findings did not consistently show that SAC benefited more from diversity than PPO. Reactive-control baselines also remained competitive, so the research conclusion is configuration-dependent rather than a claim that one learned policy always wins.",
+          title: "The algorithm ranking changed across configurations",
+          body: "Grid A and Grid B produced different rankings. Neither algorithm consistently gained more from track diversity, and reactive controllers remained competitive.",
         },
         {
-          title: "The limits of the comparison remain visible",
-          body: "Three seeds per condition, unequal tuning effort and configuration changes involving multiple factors limit broad conclusions. Test-track geometry also informed an early track-width diagnosis; a fresh development set would make future evaluation cleaner.",
+          title: "What affected the comparison",
+          body: "Each condition used three seeds. PPO received more tuning, and Grid B changed both PPO settings and the collision penalty. An early track-width diagnosis also used test geometry, reducing the independence of the final evaluation.",
         },
       ],
       next:
-        "With the report and presentation complete, a future extension would use more seeds, fresh development and test-track pools, and one-factor-at-a-time configuration checks. Physical vehicle trials remain outside this completed simulation milestone.",
+        "Repeat the simulation with fresh development and test tracks, more seeds and one configuration change at a time.",
     },
     technologies: [
       "Python",
@@ -357,9 +359,9 @@ export const projects: Project[] = [
     title: "Course Review & Campus Platform",
     classification: { type: "Full-stack development", focus: "Campus course information" },
     status: "Live demo",
-    cardSummary: "Search and sort courses, and browse campus discussions.",
+    cardSummary: "Find courses by keyword, sort the results and explore campus discussions.",
     description:
-      "A MERN-platform for browsing university course information and campus discussions. My contribution focused on backend APIs, MongoDB integration, keyword search, course sorting, deployment support, and map links.",
+      "I built backend APIs for course search and sorting on a MERN campus platform. I integrated MongoDB, added map links and helped deploy the site where students browse courses and discuss campus life.",
     technologies: ["React", "Node.js", "Express", "MongoDB", "REST APIs"],
     cover: "/projects/course-review.webp",
     coverAlt: "Course Review System live demo home page",
@@ -373,9 +375,9 @@ export const projects: Project[] = [
     title: "Svelte Study Planner",
     classification: { type: "Front-end development", focus: "Study task management" },
     status: "Live demo",
-    cardSummary: "Add and complete study tasks, with progress saved in your browser.",
+    cardSummary: "Plan study tasks and pick up where you left off, with progress saved in the browser.",
     description:
-      "A focused study-planning application for creating, filtering, and completing tasks with progress summaries and local browser persistence—responsive, fast, and backend-free.",
+      "I built a responsive SvelteKit planner that lets students create, filter and complete tasks while tracking their progress. Browser storage keeps the task list between visits without a backend.",
     technologies: ["SvelteKit", "JavaScript", "localStorage", "Responsive UI"],
     cover: "/projects/study-planner.webp",
     coverAlt: "Svelte Study Planner live demo dashboard",
@@ -389,9 +391,9 @@ export const projects: Project[] = [
     title: "Rumour Propagation Simulation",
     classification: { type: "Mathematical modelling", focus: "Rumour spread" },
     status: "Undergraduate thesis",
-    cardSummary: "Simulate how different sharing behaviours affect the spread of a rumour.",
+    cardSummary: "How do individual decisions to share a rumour change the way it spreads?",
     description:
-      "A study of how rumours spread through heterogeneous cellular automata, connecting mathematical modelling with social and computational systems.",
+      "For my undergraduate thesis, I modelled a population with different sharing behaviours using heterogeneous cellular automata. The simulation connects local decisions to the spread of a rumour across the population.",
     technologies: [
       "Mathematical modelling",
       "Cellular automata",
@@ -526,7 +528,7 @@ export const community: Community = {
       title: "Community volunteering in Xiangcheng County",
       organisation: "School of Mathematics, Southwest Minzu University",
       period: "Summer 2021",
-      description: "I joined the School of Mathematics team in Xiangcheng County, Garzê, to support rural communities during the summer field programme.",
+      description: "In Xiangcheng, Garzê, I joined classmates from the School of Mathematics to support families in remote communities.",
       reportUrl: communityReportUrls.xiangcheng,
     },
   ],

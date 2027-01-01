@@ -9,19 +9,19 @@ const { experience, education, community, skills, projects, profile } = loadSour
 
 function section(html, id) { return elements(html, "section").find(item => item["aria-labelledby"] === id); }
 
-test("Home features a single Tencent design case, a portrait and three distinct project previews", () => {
+test("Home features two Tencent workstreams, a portrait and three distinct project previews", () => {
   const html = renderAt(App, { page: "home" });
   const introduction = section(html, "agent-heading");
   assert.equal(introduction.id, "studio-about");
   assert.equal(elements(introduction.markup, "h2").length, 1);
   assert.match(introduction.markup, /<img\b[^>]*portrait\.webp[^>]*loading="lazy"/);
   assert.doesNotMatch(introduction.markup, /study-notebook|<canvas\b|<iframe\b/);
-  for (const fact of ["Tencent", "LIGHTSPEED STUDIOS", "Game Design Agent", "studio’s collective knowledge", "illustrated pitch"]) {
+  for (const fact of ["Tencent", "LIGHTSPEED STUDIOS", "Game Design Agent", "Frontier Model Evaluation", "inference costs", "illustrated pitch"]) {
     assert.ok(introduction.text.includes(fact), fact);
   }
   assert.match(introduction.text, /Independent interactive example using preset rules/);
   assert.doesNotMatch(introduction.text, /currently (?:am |working as )?a graduate teaching assistant|and Graduate Teaching Assistant at/i);
-  assert.ok(elements(introduction.markup, "a").some(link => link.href === "/experience/#tencent"));
+  assert.deepEqual(elements(introduction.markup, "a").map(link => link.href), ["/experience/#game-design-agent", "/experience/#model-evaluation"]);
   const research = section(html, "research-heading");
   assert.equal(research.id, "questions");
   const cases = elements(research.markup, "a").filter(link => link.href.startsWith("/projects/#"));
@@ -65,7 +65,7 @@ test("Home directs recruiters to the dedicated work record, keeping full outcome
     assert.equal(disclosures.length, job.story ? 1 : 0);
     if (job.story) {
       assert.ok(entry.text.includes(job.summary));
-      assert.equal(elements(disclosures[0].markup, "summary")[0].text, "Details & outcomes");
+      assert.equal(elements(disclosures[0].markup, "summary")[0].text, i === 1 ? "How I taught debugging" : "Behind the story");
       assert.ok(disclosures[0].text.includes(job.story.action));
     }
   }
@@ -76,10 +76,10 @@ test("Home directs recruiters to the dedicated work record, keeping full outcome
   assert.match(contributions.text, /fictional racing game/i);
   assert.match(contributions.text, /hidden speed bonus/);
   assert.match(entries[0].text, /studio’s knowledge engine/);
-  assert.match(entries[0].text, /project documentation, competitive research and multimodal creation/);
+  assert.match(entries[0].text, /design documents.*competitive research.*concept art/);
   assert.doesNotMatch(section(html, "agent-heading").text + entries[0].text, /starter questions|onboarding|persona prompt|test(ed|ing) the full workflow|briefings with speaker notes/i);
   assert.match(entries[1].text, /about 30 students across two weekly COMPSCI 111 labs/);
-  assert.match(entries[2].text, /credited video on WeChat Channels had 235 likes, 155 shares and 5 comments/);
+  assert.match(entries[2].text, /credits me as an intern.*235 likes, 155 shares and 5 comments.*WeChat Channels/);
 });
 
 test("Campus keeps both degrees, grouped coursework, all honours, the two reported trips and the editor’s role", () => {
@@ -125,7 +125,7 @@ test("Campus keeps both degrees, grouped coursework, all honours, the two report
     assert.equal(links[0].target, "_blank");
     assert.match(links[0].rel, /\b(?:noopener|noreferrer)\b/);
   }
-  assert.match(section(html, "campus-editor").text, /School of Mathematics Student Union.*Hongyuan.*wrote the story/);
+  assert.match(section(html, "campus-editor").text, /School of Mathematics Student Union.*Hongyuan.*wrote the school’s feature/);
 });
 
 test("the printable résumé follows the same roles and evidence and uses the browser print action", () => {
@@ -143,7 +143,7 @@ test("the printable résumé follows the same roles and evidence and uses the br
     "/projects/#learn-to-race", "/projects/#evovox", "/projects/#peakwindow", "/projects/#folio",
   ]);
   assert.match(sheet.text, /10 SAC experiments.*20 million simulation steps.*five-person, 48-run study/);
-  assert.match(sheet.text, /mean spectral distance by 4\.8% on 24 unseen words/);
+  assert.match(sheet.text, /21 of 24 unseen words.*mean spectral distance by 4\.8%/);
   assert.match(sheet.text, /JPEG.*\+1\.68 to −0\.17 percentage points/);
   assert.doesNotMatch(sheet.text, /IELTS|GPA|235 likes/);
   const { Resume: Printable } = loadSource(resolve(repository, "src/components/Resume.tsx"), { useContext: context => context._currentValue });

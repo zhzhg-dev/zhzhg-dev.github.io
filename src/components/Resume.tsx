@@ -11,26 +11,22 @@ export function Resume() {
     {
       ...tencent,
       employer: t("Tencent LIGHTSPEED STUDIOS", "腾讯光子工作室群"),
-      bullets: [
-        tencent.summary,
-        t("My second focus is evaluating where frontier models can support game development, particularly in visual reasoning and code generation.",
-          "同时关注前沿大模型在游戏研发中的应用潜力，聚焦多模态推理与代码生成的能力边界。"),
-      ],
+      bullets: [tencent.summary, tencent.evaluation].filter(Boolean),
     },
     {
       ...teaching,
       employer: schools[0].institution,
       bullets: [t(
-        "Guided about 30 students across two weekly COMPSCI 111 labs. Helped students debug code and configure development tools in drop-in Open Lab sessions.",
-        "每周为两个 COMPSCI 111 实验班约 30 名学生提供计算机基础教学，在 Open Lab 指导学生配置开发工具、调试代码并定位报错。",
+        "Taught two weekly COMPSCI 111 labs for about 30 students and coached independent debugging in Open Lab.",
+        "每周指导两个 COMPSCI 111 实验班约 30 名学生，在 Open Lab 带学生从读懂报错到独立定位和解决问题。",
       )],
     },
     {
       ...newsroom,
       employer: t("Luoyang Radio & Television", "洛阳广播电视台"),
       bullets: [t(
-        "Worked on the local news bulletin and digital features, from interviews and scripts to voice-over and editing. Credited on a short film about Erlitou’s turquoise dragon.",
-        "参与洛阳电视台《新闻联播》及新媒体专题的采访、撰稿、配音与剪辑，在洛阳融媒《二里头绿松石龙形器》短视频中获得实习生署名。",
+        "Reported and edited for Luoyang TV’s local news bulletin. Credited on a video about Erlitou’s turquoise dragon that drew 155 shares on WeChat Channels.",
+        "参与洛阳电视台《新闻联播》采编及新媒体专题制作，署名作品《二里头绿松石龙形器》在微信视频号获 155 次转发。",
       )],
     },
   ];
@@ -40,8 +36,8 @@ export function Resume() {
       "在五人团队的 48 组 PPO 与 SAC 赛车仿真实验中，独立执行 10 组 SAC 训练，累计约 2,000 万环境步，并撰写相关工作章节。",
     ) },
     { slug: "evovox", name: "EvoVox", description: t(
-      "Built a Mandarin speech simulator modelling airflow and vocal tract geometry. Combined tuning reduced mean spectral distance by 4.8% on 24 unseen words.",
-      "开发普通话机械发声模拟器，对气流与声道结构进行建模。在 24 个未见词上，组合调谐使平均频谱距离较基线降低 4.8%。",
+      "Built a Mandarin speech simulator modelling airflow and vocal tract geometry. Tuning improved 21 of 24 unseen words, reducing mean spectral distance by 4.8%.",
+      "开发普通话机械发声模拟器，对气流与声道结构进行建模。组合调谐让 24 个未见词中的 21 个更接近参考频谱，平均频谱距离降低 4.8%。",
     ) },
     { slug: "peakwindow", name: "PeakWindow", description: t(
       "Tested whether a vision model matched mountains or JPEG artefacts. Shifting the compression grid changed its gain over the baseline from +1.68 to −0.17 percentage points.",
@@ -105,7 +101,7 @@ export function Resume() {
         )}</p>
         <p><a href={href("/campus/#community-title")}>{t("National Outstanding Team", "国家级优秀团队")}</a>{" "}
           {t(
-            "for maths outreach in Hongyuan (2022). Led publicity for the School of Mathematics Student Union and wrote the university’s field report.",
+            "for maths outreach in Hongyuan (2022). Led communications for the School of Mathematics Student Union and wrote the university’s field report.",
             "· 2022 年随数学学院赴红原开展数学科普，作为学生会宣传部负责人撰写学院官网报道。",
           )}
         </p>
@@ -114,7 +110,7 @@ export function Resume() {
         <h2>{t("Skills", "专业技能")}</h2>
         <p>{t(
           "Agent design, prototyping, model evaluation, reinforcement learning, computer vision. Python, TypeScript, React, Node.js, C++, scikit-learn, Git, Docker.",
-          "智能体设计、产品原型、模型评估、强化学习、计算机视觉。Python、TypeScript、React、Node.js、C++、scikit-learn、Git、Docker。",
+          "智能体设计、产品原型、模型评测、强化学习、计算机视觉。Python、TypeScript、React、Node.js、C++、scikit-learn、Git、Docker。",
         )}</p>
       </section>
     </article>

@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { backgroundZh } from "../data/background.zh";
 import { experience } from "../data/profile";
 import { useLanguage } from "../i18n";
@@ -178,9 +178,9 @@ function DesignScenario() {
   const { t } = useLanguage();
   return <div className="career-story" id="contributions">
     <div className="career-example">
-      <p className="scenario-label">{t("A fictional racing game", "假想策划案例 · 赛车游戏")}</p>
+      <p className="scenario-label">{t("Design exercise · A fictional racing game", "假想策划案例 · 赛车游戏")}</p>
       <h2>{t("What makes a comeback feel earned?", "怎样让逆转靠实力？")}</h2>
-      <p>{t("Give a trailing driver a chance to catch up without making the leader feel that the game has taken away their lead. Where would a designer start?", "落后的车手需要反超的机会，领先的车手也不希望辛苦建立的优势被系统抹掉。策划可以怎样借助智能体解决这个矛盾？")}</p>
+      <p>{t("A last-lap comeback is thrilling. A hidden speed bonus can make the leader feel cheated. How could a design agent help resolve that tension?", "最后一圈反超很刺激，可如果靠的是系统暗中提速，领先者还会觉得公平吗？试着和策划智能体一起拆解这个问题。")}</p>
       <div className="career-story__list">
         <div>
           <h3>{t("Start with the game’s design principles", "回到项目的设计初衷")}</h3>
@@ -222,27 +222,54 @@ function NewsroomPrint() {
 export function Career() {
   const { t, language } = useLanguage();
   const [current, teaching, newsroom] = language === "zh" ? backgroundZh.experience : experience;
+  useEffect(() => {
+    // The browser may try to resolve a deep link before React mounts its target.
+    const id = window.location.hash.slice(1);
+    if (id !== "game-design-agent" && id !== "model-evaluation") return;
+    const target = document.getElementById(id);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, []);
   return <section className="career" id="top" aria-labelledby="work-title">
     <article id="tencent" className="career-now">
       <div className="career-intro">
         <div className="career-heading">
           <p className="career-company">{current.organisation}</p>
-          <h1 id="work-title">{t("Game Design Agent", "游戏策划智能体")}</h1>
+          <h1 id="work-title">{t("Game AI at Tencent", "游戏 AI 产品与评测")}</h1>
           <p className="career-role">{current.role}</p>
           <p className="career-date">{current.period}</p>
         </div>
         <div className="career-product">
-          <p className="career-thesis">{t("A studio’s collective knowledge, at the designer’s fingertips.", "让团队积累的研发经验，成为新玩法的起点。")}</p>
+          <p className="career-thesis">{t("Where can AI change how a game is made?", "AI 能改变游戏研发的哪一步？")}</p>
           <p className="career-description">{t(
-            "At Tencent’s LIGHTSPEED STUDIOS, I helped build an AI agent for game designers. Powered by the studio’s knowledge engine, it connects project documentation, competitive research and multimodal creation in a single workspace.",
-            "在腾讯光子工作室群，我参与研发了面向游戏策划的 AI 智能体。它以光子自研的知识引擎为基础，将项目知识库、竞品研究与多模态创作连接在同一个策划工作空间里。"
+            "At LIGHTSPEED STUDIOS, I help build an agent that gives game designers access to years of studio knowledge. I also evaluate frontier models to identify where AI is ready for use in game development.",
+            "在腾讯光子工作室群，我参与研发游戏策划智能体，把团队多年积累的设计经验带进新玩法的构思过程。我也评测前沿模型，为研发团队判断何时引入 AI、如何选择模型提供依据。"
           )}</p>
-          <p className="career-description">{t(
-            "A designer can ask why a mechanic evolved, compare how other games approach the same challenge, then develop a proposal with rules and concept art for the team to review.",
-            "面对一个新的设计难题，策划可以追溯一项机制的演变，比较不同游戏的解法，再结合自身项目的世界观与玩法规则，构思新机制，生成可供团队评审的图文提案。"
-          )}</p>
-          <a href="#contributions">{t("Follow a design decision", "看一个玩法设计案例")} <span aria-hidden="true">↓</span></a>
         </div>
+      </div>
+      <div className="career-focus">
+        <section id="game-design-agent" tabIndex={-1} aria-labelledby="agent-title">
+          <h2 id="agent-title">{t("Game Design Agent", "游戏策划智能体")}</h2>
+          <p className="career-description">{t(
+            "Why was this mechanic redesigned? The agent uses the studio’s knowledge engine to trace decisions across design documents and draws on competitive research to show how other games solve the same problem.",
+            "一项玩法几经迭代，当初为什么这样设计？智能体依托光子自研的知识引擎，从历版策划案中追溯设计取舍，再结合竞品研究，对比不同游戏如何解决同一个难题。"
+          )}</p>
+          <p className="career-description">{t(
+            "In the same workspace, designers can develop a new mechanic within the rules of their game, pair it with concept art and bring an illustrated proposal to a design review.",
+            "策划可以在同一工作空间里，结合项目的世界观和玩法规则推演新机制，生成配套概念图，让策划、美术和程序围绕同一份图文提案讨论原型。"
+          )}</p>
+        </section>
+        <section id="model-evaluation" tabIndex={-1} aria-labelledby="evaluation-title">
+          <h2 id="evaluation-title">{t("Frontier Model Evaluation", "前沿模型评测")}</h2>
+          <p className="career-description">{t(
+            "A model can describe a combat clip. Can it tell which hit interrupted an attack? It can generate C++ in isolation. Will that code respect the interfaces of an existing Unreal Engine project?",
+            "模型能描述一段战斗录像，能否判断是哪次命中打断了技能？能写出一段 C++，放进已有的虚幻引擎项目，还能遵守原有的接口约束吗？"
+          )}</p>
+          <p className="career-description">{t(
+            "I compare benchmark scores with performance on game development tasks, examining where models fail in multimodal reasoning and code generation. That evidence helps the team weigh reliability against inference cost, choose a model to trial and decide where human review matters most.",
+            "我将基准成绩与模型在游戏研发任务中的表现对照，分析多模态推理和代码生成的失败案例。结合推理成本，团队可以判断哪款模型适合先在哪个环节试用，哪里仍需人工把关。"
+          )}</p>
+        </section>
       </div>
       <DesignScenario />
     </article>
@@ -262,9 +289,8 @@ export function Career() {
           <div className="career-summary">
             <p>{job.summary}</p>
             {story && <details>
-              <summary>{t("Details & outcomes", "职责与成果")}</summary>
+              <summary>{index === 0 ? t("How I taught debugging", "我的调试教学方法") : t("Behind the story", "从采访到成片")}</summary>
               <p>{story.action}</p>
-              {index === 1 && <p>{t("At the time of capture, the credited video on WeChat Channels had 235 likes, 155 shares and 5 comments.", "截图记录时，这条署名报道在「洛阳融媒」微信视频号获 235 次点赞、155 次转发和 5 条评论。")}</p>}
             </details>}
           </div>
         </article>;

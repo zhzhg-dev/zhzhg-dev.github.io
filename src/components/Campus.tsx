@@ -48,13 +48,14 @@ export function Campus() {
       <div>
         <h1 id="campus-heading">{t("Campus & honours", "校园与荣誉")}</h1>
         <p>{t(
-          "I studied mathematics in Chengdu and now study IT in Auckland. Between semesters, I spent two summers volunteering in western Sichuan.",
-          "我在成都学数学，如今在奥克兰读信息技术硕士。大学期间的两个暑假，我跟随同学们到川西高原，给偏远地区的孩子们上课。",
+          "I ranked second in my major in the undergraduate comprehensive assessment and earned Outstanding Graduate honours. I also spent two summers volunteering in western Sichuan, where our maths outreach team won national recognition.",
+          "本科综合测评专业第 2 名，获优秀毕业生称号。连续两个暑假，我随数学学院赴川西开展志愿服务，所在的红原科普团队获国家级优秀团队表彰。",
         )}</p>
         <nav aria-label={t("On this page", "本页导航")}>
           <a href="#education-title">{t("Education", "教育背景")}</a>
           <a href="#honours">{t("Honours", "荣誉")}</a>
           <a href="#community-title">{t("Volunteering", "志愿活动")}</a>
+          <a href="#leadership">{t("Leadership", "学生工作")}</a>
         </nav>
       </div>
       <a href="#community-title" className="campus-postcard">
@@ -109,15 +110,15 @@ export function Campus() {
       </div>
     </section>
 
-    <section className="campus-leadership" id="leadership" aria-labelledby="campus-editor">
+    <section className="campus-leadership" id="leadership" tabIndex={-1} aria-labelledby="campus-editor">
       <svg viewBox="0 0 64 64" stroke="currentColor" strokeWidth="3" strokeLinecap="round" fill="none" aria-hidden="true">
         <path d="M12 14h35v31a6 6 0 0 0 6 6H19a7 7 0 0 1-7-7V14ZM47 24h10v21a6 6 0 0 1-6 6M20 23h18M20 32h5m7 0h6M20 40h5m7 0h6"/>
       </svg>
       <div>
-        <h2 id="campus-editor">{t("Head of Publicity, Student Union", "学生会宣传部负责人")}</h2>
+        <h2 id="campus-editor">{t("Head of Communications, Student Union", "学生会宣传部负责人")}</h2>
         <p>{t(
-          "I led publicity for the School of Mathematics Student Union at Southwest Minzu University. In Hongyuan, I joined every activity on the programme and wrote the story the school published about our trip.",
-          "在西南民族大学数学学院学生会，我负责学院活动的宣传与报道。红原实践期间，我全程参与各项活动，并将这段经历写成报道，发表于学院官网。",
+          "I led communications for the School of Mathematics Student Union at Southwest Minzu University. After taking part in every activity in Hongyuan, I wrote the school’s feature on bringing mathematics to pastoral communities.",
+          "我负责西南民族大学数学学院学生会的活动宣传与新闻报道。2022 年，我全程参与红原科普实践，撰写了学院官网关于数学科普走进高原牧区的专题报道。",
         )}</p>
       </div>
     </section>

@@ -265,9 +265,9 @@ export function StudioProjects({ projects }: { projects: Project[] }) {
             {indexView ? renderCaseTrigger(project, labs) : <StudyInstrument project={project} renderMedia={overlay => renderCaseTrigger(project, labs, overlay)}/>}
             <Heading id={`${project.slug}-title`} translate="no">{project.title}</Heading>
             <p className="studio-project-card__subtitle">{project.cardSummary}</p>
-            {!indexView && <p className="study-finding">{lead ? t("I built a virtual vocal tract with five moving rings. In a test with 24 new Mandarin words, tuning the tube and output filter brought 21 closer to the reference spectrum.", "我用五个可调机械环搭建了虚拟声道。在 24 个普通话新词的测试中，调整支管和出口滤波后，21 个词的频谱更接近参考录音。")
-              : project.slug === "learn-to-race" ? t("I ran 10 SAC experiments, about 20 million simulation steps, in our five-person team’s 48-run study.", "在五人团队的 48 次训练中，我完成了 10 次 SAC 实验，约 2,000 万仿真环境步。")
-              : t("I moved the JPEG grid, not the mountain. The learned matcher’s advantage disappeared.", "我只移动了 JPEG 压缩网格，山体位置不变，模型的匹配优势却消失了。")}</p>}
+            {!indexView && <p className="study-finding">{lead ? t("I built a virtual vocal tract and tested it on 24 unseen words. Tuning brought 21 closer to the reference spectrum. Isolating each change showed that most of the gain came from the output filter.", "我搭建了虚拟声道，用 24 个未参与调参的词做测试。调谐后，21 个词的频谱更接近真人录音。拆开两项改动分别验证，主要收益来自出口滤波。")
+              : project.slug === "learn-to-race" ? t("I completed 10 of our team’s 48 simulation runs. In Grid A, SAC’s mean lap progress on real-circuit maps rose from 0.11 to 0.68.", "团队共完成 48 次仿真训练，我负责其中 10 次。Grid A 中，SAC 在真实赛道地图上的平均单圈进度从 0.11 提升至 0.68。")
+              : t("I kept the terrain fixed and shifted the JPEG grid. The trained matcher’s lead over the baseline vanished.", "我固定山体位置，只移动 JPEG 压缩网格。训练后的匹配模型相对基线的优势就消失了。")}</p>}
             <ProjectLinks project={project}/>
           </article>;
         })}

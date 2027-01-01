@@ -91,9 +91,14 @@
 .agent-feature .agent-lead h2,.research-row h2 {
   font:760 clamp(39px,4.6vw,71px)/1.01 var(--font-display); letter-spacing:-.025em;
 }
-.agent-lead h2 + p,.research-strip p {
+.agent-lead h3 { margin-top: 18px; font-size:clamp(18px,1.55vw,23px); line-height:1.25; }
+.agent-lead h3 .read-case { gap:.5em; text-decoration:none; }
+.agent-lead h3 .read-case:hover { text-decoration:underline; }
+.agent-lead h3 span { color:#96631c; font-size:.83em; }
+.agent-lead h3 + p,.research-strip p {
   font-size:clamp(15px,1.2vw,18px); line-height:1.68; margin:1.4em 0 1em; color:#415462;
 }
+.agent-lead h3 + p { margin: .18em 0 0; }
 .read-case { display:inline-flex; min-height:44px; align-items:center; font-weight:660; color:#254963; }
 .research-row { display:flex; align-items:baseline; justify-content:space-between; gap:14px; margin-bottom:38px; }
 .research-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3%; }

@@ -68,7 +68,8 @@ test("all six pages share the studio system and highlight the actual destination
   assert.match(html, /href="#main-content"/);
   assert.match(html, /id="main-content"/);
   const feature = elements(html, "section").find(item => item.id === "studio-about");
-  assert.match(feature.markup, /href="\/experience\/#tencent"/);
+  assert.match(feature.markup, /href="\/experience\/#game-design-agent"/);
+  assert.match(feature.markup, /href="\/experience\/#model-evaluation"/);
   assert.match(feature.markup, /id="playground"/);
   const shelf = elements(html, "section").find(item => item.id === "questions");
   const cases = elements(shelf.markup, "a").map(item => item.href).filter(href => href.startsWith("/projects/#"));

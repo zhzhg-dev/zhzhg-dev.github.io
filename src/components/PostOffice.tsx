@@ -31,7 +31,7 @@ export function PostOffice() {
   const [result, setResult] = useState<{ value: string; status: "copied" | "manual" }>();
   const starters = [
     [t("Hiring", "职位交流"), t("Hi Grant, I’m hiring for a game AI product role. Are you open to a conversation about our team?", "Grant，你好！我们团队正在招聘游戏 AI 产品方向的同事，想和你聊聊这个岗位。")],
-    [t("Game AI", "游戏 AI"), t("Hi Grant, how do you tell when a game AI is fun to play against?", "Grant，你好！你会怎么判断一个游戏 AI 对手玩起来有没有意思？")],
+    [t("Game AI", "游戏 AI"), t("Hi Grant, given the same game design brief, how would you decide which model’s proposal is worth prototyping?", "Grant，你好！给不同模型同一个玩法设计任务，你会怎么判断哪份方案最值得做成原型？")],
     [t("Projects", "项目交流"), t("Hi Grant, I tried one of your projects and wanted to share something I noticed.", "Grant，你好！我试了你的一个项目，有个小发现想和你聊聊。")],
     [t("Team up", "一起合作"), t("Hi Grant, I’m working on a prototype and would love to compare notes.", "Grant，你好！我正在做一个原型，想和你交流一下思路。")],
   ];
@@ -69,7 +69,7 @@ export function PostOffice() {
     <div className="post-desk">
       <div className="post-greeting">
         <h1 id="post-heading">{t("Say hello.", "聊聊吧。")}</h1>
-        <p>{t("Hiring for a Game AI team, or curious about my work? Message me on LinkedIn.", "想聊聊游戏 AI 的岗位机会，或对我的项目感兴趣？欢迎在 LinkedIn 联系我。")}</p>
+        <p>{t("Working on creative agents or evaluating AI for game development? Let’s talk about product roles and collaborations on LinkedIn.", "你的团队也在做游戏创作智能体，或探索模型在游戏研发中的应用吗？欢迎在 LinkedIn 聊聊产品岗位与合作机会。")}</p>
       </div>
       <img className="post-mailbox" src="/studio/mailbox.webp" width="848" height="544" alt="" />
       <div className="post-addresses">
