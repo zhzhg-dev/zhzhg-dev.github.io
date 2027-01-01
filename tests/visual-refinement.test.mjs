@@ -18,12 +18,13 @@ test("the illustrated gamepad is a real keyboard link to the independent mechani
   const pad = elements(page, "a").find(link => link.class === "career-pad");
   assert.equal(pad.href, "#playground");
   assert.match(pad.text, /mechanics lab/i);
-  assert.match(pad.markup, /<img [^>]*src="\/studio\/design-pad\.svg"[^>]*alt=""[^>]*width="420" height="260"/);
+  assert.match(pad.markup, /<img [^>]*src="\/studio\/window-career-1680\.webp"[^>]*alt=""[^>]*width="1680" height="646"/);
   const lab = elements(page, "div").find(el => el.id === "playground");
   assert.equal(lab.tabindex, "-1");
   assert.match(lab.text, /Independent interactive example/);
-  const svg = readFileSync(resolve(repository, "public/studio/design-pad.svg"), "utf8");
-  assert.doesNotMatch(svg, /<script|<foreignObject|href="(?!#)/i);
+  assert.match(pad.markup, /window-career-960\.webp 960w/);
+  const webp = readFileSync(resolve(repository, "public/studio/window-career-1680.webp"));
+  assert.equal(webp.toString("ascii", 8, 12), "WEBP");
 });
 
 test("all routes expose the same five real tabs, exactly one active tab and one primary heading", () => {
@@ -356,6 +357,34 @@ function mountGallery() {
   }
   return { fixture, focus, triggers, dialog, render, open, close };
 }
+
+test("the three desk objects open their own cases and return keyboard focus", () => {
+  withGalleryBrowser(({ browser, flushHistory }) => {
+    const gallery = mountGallery();
+    try {
+      const links = gallery.render().filter(node => node.props["data-study"]);
+      assert.deepEqual(links.map(node => node.props["data-study"]).sort(), ["evovox","learn-to-race","peakwindow"]);
+      for (const link of links) {
+        const slug = link.props["data-study"];
+        let focused = false;
+        let intercepted = false;
+        const event = { button:0, currentTarget:{ isConnected:true, focus() { focused = true; } },
+          preventDefault() { intercepted = true; } };
+        assert.equal(link.props.href, "#" + slug);
+        link.props.onClick({ ...event, ctrlKey:true });
+        assert.equal(intercepted, false);
+        link.props.onClick(event);
+        gallery.render();
+        assert.ok(intercepted && gallery.dialog.open);
+        assert.equal(browser.location.hash, "#" + slug);
+        gallery.close();
+        flushHistory();
+        gallery.render();
+        assert.ok(focused && !gallery.dialog.open);
+      }
+    } finally { gallery.fixture.dispose(); }
+  });
+});
 
 test("case controls synchronize native dialog state, preserve query/history, restore focus and clean listeners", () => {
   withGalleryBrowser(({ browser, classes, writes, listeners, flushHistory }) => {

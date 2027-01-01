@@ -239,28 +239,19 @@ export function Career() {
           <p className="career-role">{current.role}</p>
           <p className="career-date">{current.period}</p>
         </div>
-        <a className="career-pad" href="#playground"
-          onPointerMove={event => {
-            if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-            const link = event.currentTarget;
-            const box = link.getBoundingClientRect();
-            link.style.setProperty("--tilt-y", ((event.clientX - box.left) / box.width - .5) * 20 + "deg");
-            link.style.setProperty("--tilt-x", (.5 - (event.clientY - box.top) / box.height) * 16 + "deg");
-          }}
-          onPointerLeave={event => {
-            event.currentTarget.style.removeProperty("--tilt-x");
-            event.currentTarget.style.removeProperty("--tilt-y");
-          }}>
-          <img src="/studio/design-pad.svg" alt="" width="420" height="260" draggable="false" />
+        <a className="career-pad" href="#playground">
+          <img src="/studio/window-career-1680.webp"
+            srcSet="/studio/window-career-960.webp 960w, /studio/window-career-1680.webp 1680w"
+            sizes="(max-width: 760px) 172vw, 100vw" fetchPriority="high" alt="" width="1680" height="646" draggable="false" />
           <span>{t("Try the mechanics lab", "试试玩法实验台")} <span aria-hidden="true">↓</span></span>
         </a>
-        <div className="career-product">
-          <p className="career-thesis">{t("Where can AI change how a game is made?", "AI 能改变游戏研发的哪一步？")}</p>
-          <p className="career-description">{t(
-            "At LIGHTSPEED STUDIOS, I help build an agent that gives game designers access to years of studio knowledge. I also evaluate frontier models to identify where AI is ready for use in game development.",
-            "在腾讯光子工作室群，我参与研发游戏策划智能体，把团队多年积累的设计经验带进新玩法的构思过程。我也评测前沿模型，为研发团队判断何时引入 AI、如何选择模型提供依据。"
-          )}</p>
-        </div>
+      </div>
+      <div className="career-product">
+        <p className="career-thesis">{t("Where can AI change how a game is made?", "AI 能改变游戏研发的哪一步？")}</p>
+        <p className="career-description">{t(
+          "At LIGHTSPEED STUDIOS, I help build an agent that gives game designers access to years of studio knowledge. I also evaluate frontier models to identify where AI is ready for use in game development.",
+          "在腾讯光子工作室群，我参与研发游戏策划智能体，把团队多年积累的设计经验带进新玩法的构思过程。我也评测前沿模型，为研发团队判断何时引入 AI、如何选择模型提供依据。"
+        )}</p>
       </div>
       <div className="career-focus">
         <section id="game-design-agent" tabIndex={-1} aria-labelledby="agent-title">

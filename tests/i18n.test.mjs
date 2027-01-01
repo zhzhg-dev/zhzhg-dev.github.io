@@ -86,8 +86,8 @@ const pageCopy = {
     en: ["Campus & honours", "Education", "Undergraduate honours", "Volunteering", "Master of Information Technology", "Southwest Minzu University", "National Outstanding Team", "Head of Communications, Student Union"],
   },
   projects: {
-    zh: ["项目与探索", "试听元音、比较赛车智能体，或拖动时间轴观察云层。", "EvoVox", "PeakWindow", "Folio", "产品与工程", "项目归档", "ExplainLab", "L2R Autonomous Racing", "查看详情", "在线体验", "源代码", "打个招呼", "我的工具箱", "产品与评估"],
-    en: ["Projects", "Try a voice, compare racing agents or watch the clouds roll in.", "EvoVox", "PeakWindow", "Folio", "Products & engineering", "Project archive", "ExplainLab", "L2R Autonomous Racing", "View details", "Live demo", "Source", "Say hello", "My toolkit", "Product & evaluation"],
+    zh: ["项目与探索", "点选留声机、小车或雪峰，打开对应的研究项目。", "EvoVox", "PeakWindow", "Folio", "产品与工程", "项目归档", "ExplainLab", "L2R Autonomous Racing", "查看详情", "在线体验", "源代码", "打个招呼", "我的工具箱", "产品与评估"],
+    en: ["Projects", "Choose the gramophone, car or mountain to explore a research project.", "EvoVox", "PeakWindow", "Folio", "Products & engineering", "Project archive", "ExplainLab", "L2R Autonomous Racing", "View details", "Live demo", "Source", "Say hello", "My toolkit", "Product & evaluation"],
   },
   contact: {
     zh: ["聊聊吧。", "从交流开始", "代码与实验", "游戏 AI", "LinkedIn", "GitHub", "查看或打印我的简历", "职位交流"],

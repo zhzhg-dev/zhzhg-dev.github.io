@@ -165,20 +165,12 @@
   grid-area: art; width:100%; height:auto; align-self:center; justify-self:end;
   max-width:465px; text-align:center; perspective:850px;
 }
-.career-pad img { display:block; width:100%; height:auto; }
 .career-pad > span {
   display:inline-flex; gap:10px; align-items:center; min-height:42px;
   font-size:14px; color:var(--blueprint); font-weight:610;
 }
 .career-pad > span span { color:var(--pen); font-size:1.2em; }
 .career-pad:is(:hover,:focus-visible) > span { text-decoration:underline; text-underline-offset:5px; }
-@media (prefers-reduced-motion:no-preference) {
-  .career-pad img { transition:transform .38s cubic-bezier(.19,.72,.27,1); }
-  .career-pad:is(:hover,:focus-visible) img {
-    transform:rotateY(var(--tilt-y,0deg)) rotateX(var(--tilt-x,0deg)) translateY(-4px);
-  }
-  .career-pad:active img { transform:scale(.97); }
-}
 .career-focus {
   display: grid;
   grid-template-columns: 1fr .97fr;

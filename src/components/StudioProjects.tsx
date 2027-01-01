@@ -72,10 +72,10 @@ export function StudioProjects({ projects }: { projects: Project[] }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const triggerRefs = useRef(new Map<string, HTMLButtonElement>());
-  const returnFocusRef = useRef<HTMLButtonElement | null>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   const historyOwnerRef = useRef<string | null>(null);
   const pendingBackRef = useRef(false);
-  const pendingOpenRef = useRef<{ project: Project; trigger: HTMLButtonElement } | null>(null);
+  const pendingOpenRef = useRef<{ project: Project; trigger: HTMLElement } | null>(null);
   const titleId = useId();
   const descriptionId = useId();
   const dialogId = `${titleId}-case`;
@@ -145,7 +145,7 @@ export function StudioProjects({ projects }: { projects: Project[] }) {
     };
   }, []);
 
-  function openCase(project: Project, event: MouseEvent<HTMLButtonElement>) {
+  function openCase(project: Project, event: MouseEvent<HTMLButtonElement | HTMLAnchorElement>) {
     if (pendingBackRef.current) {
       pendingOpenRef.current = { project, trigger: event.currentTarget };
       return;
@@ -234,7 +234,29 @@ export function StudioProjects({ projects }: { projects: Project[] }) {
   }
 
   return <section className="studio-projects" id="top" aria-labelledby="studio-projects-title" data-view={indexView ? "index" : "shelf"}>
-    <header className="studio-projects__heading"><h1 id="studio-projects-title">{t("Projects", "项目与探索")}</h1><p className="studio-projects__hint">{t("Try a voice, compare racing agents or watch the clouds roll in.", "试听元音、比较赛车智能体，或拖动时间轴观察云层。")}</p></header>
+    <header className="studio-projects__heading">
+      <div>
+        <h1 id="studio-projects-title">{t("Projects", "项目与探索")}</h1>
+        <p className="studio-projects__hint">{t("Choose the gramophone, car or mountain to explore a research project.", "点选留声机、小车或雪峰，打开对应的研究项目。")}</p>
+      </div>
+      <div className="study-landscape">
+        <img src="/studio/window-projects-1680.webp"
+          srcSet="/studio/window-projects-960.webp 960w, /studio/window-projects-1680.webp 1680w"
+          sizes="(max-width: 760px) 196vw, 100vw" fetchPriority="high" alt="" width="1680" height="560" />
+        {localizedProjects.filter(project => labSlugs.includes(project.slug)).map(project =>
+          <a key={project.slug} data-study={project.slug} href={"#" + project.slug}
+            aria-haspopup="dialog" aria-controls={dialogId}
+            aria-label={t(`Explore ${project.title}`, `查看${project.title}`)}
+            onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+              event.preventDefault();
+              if (!filtered.includes(project)) setTopic("all");
+              openCase(project, event);
+            }}>
+            <span translate="no">{project.slug === "learn-to-race" ? "L2R" : project.title}</span>
+          </a>)}
+      </div>
+    </header>
     <div className="collection-controls">
       <div className="collection-topics" role="group" aria-label={t("Filter by topic", "筛选方向")}>
         {topics.map(key => {

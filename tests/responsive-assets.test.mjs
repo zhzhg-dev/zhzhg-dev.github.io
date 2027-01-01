@@ -70,6 +70,27 @@ test("all three lighting plates align at every responsive width, remain distinct
   }
 });
 
+test("all routes opt into motion before the external stylesheet and respect reduced motion", () => {
+  for (const dir of ["", "experience", "projects", "campus", "contact", "resume"]) {
+    const html = file("dist",dir,"index.html").toString();
+    const optIn = html.indexOf('<style media="(prefers-reduced-motion: no-preference)">@view-transition');
+    assert.ok(optIn > 0 && optIn < html.indexOf('rel="stylesheet"'));
+    assert.match(html, /name="theme-color" content="#ffe6cd"/);
+  }
+});
+
+test("each angle of the workbench has a mobile and desktop image within budget", () => {
+  for (const [name, ratio] of [["desk", 2], ["projects", 3], ["career", 2.6]]) {
+    for (const width of [960,1680]) {
+      const path = "studio/window-" + name + "-" + width + ".webp";
+      const asset = file("public", path);
+      assert.deepEqual(webpDimensions(asset), [width, Math.round(width / ratio)]);
+      assert.ok(asset.length < (width === 960 ? 55 : 125) * 1024);
+      assert.ok(file("dist", path).equals(asset));
+    }
+  }
+});
+
 test("the room car loads a real geometry renderer, not a moving bitmap", () => {
   const source = file("src","components","StudioCircuit.tsx").toString();
   assert.match(source, /import\("\.\.\/lib\/studio3d"\)/);
