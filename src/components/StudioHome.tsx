@@ -117,7 +117,14 @@ export function StudioHome() {
       }}>
       <div className="studio-intro" hidden={track}>
         <h1 id={titleId} translate="no" lang="en" aria-label="Grant">Grant<span className="studio-name-stop">.</span></h1>
-        <p className="studio-role">{t("Game AI Product Management", "游戏 AI 产品管理")}</p>
+        <p className="studio-role">
+          <svg viewBox="0 0 34 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M11 4h12c4 0 6 2 7 7l2 7c1 5-4 6-7 3l-4-4h-8l-4 4c-3 3-8 2-7-3l2-7c1-5 3-7 7-7Z"/>
+            <path d="M8 11h6m-3-3v6"/>
+            <circle cx="22" cy="12" r="1.45" stroke="none" fill="currentColor"/><circle cx="25.5" cy="9" r="1.45" stroke="none" fill="currentColor"/>
+          </svg>
+          {t("Game AI Product Management", "游戏 AI 产品管理")}
+        </p>
         <p className="studio-intro__copy">{t("I build AI agents for game designers and evaluate frontier models at ", "我在")}<strong>{t("Tencent’s LIGHTSPEED STUDIOS", "腾讯光子工作室群")}</strong>{t(".", "参与研发游戏策划智能体，评测前沿模型在游戏研发中的表现。")}</p>
         <div className="intro-paths">
           <a href={href("/experience/")}>{t("Explore my work", "了解我的工作")}<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round"><path d="M2 9h13m-5-5 5 5-5 5"/></svg></a>
@@ -197,7 +204,7 @@ export function StudioHome() {
       <div className="lighting" onBlur={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) setPicker(false);
       }}>
-        <button type="button" className="light-toggle" ref={lightButton} aria-expanded={picker} aria-controls={choiceId} onClick={() => setPicker(!picker)}>
+        <button type="button" className="light-toggle" aria-label={t("Change studio lighting: ", "切换工作室光线：") + lights[light]} ref={lightButton} aria-expanded={picker} aria-controls={choiceId} onClick={() => setPicker(!picker)}>
           <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
             {light === "blue" ? <path fill="#ffbf42" d="M10 2a10 10 0 1 0 12 13A10 10 0 0 1 10 2" /> :
               <><circle cx="12" cy="12" r="6" fill="#f58b04" /><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" stroke="#e37d07" strokeWidth="2" strokeLinecap="round" /></>}
@@ -206,7 +213,7 @@ export function StudioHome() {
           <svg width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="m1 1 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2"/></svg>
         </button>
         <div id={choiceId} role="group" aria-label={t("Studio colours", "工作室光线")} hidden={!picker}>
-          {(["day", "gold", "blue"] as const).map(key => <button key={key} type="button" aria-pressed={light === key}
+          {(["day", "gold", "blue"] as const).map(key => <button key={key} type="button" data-tone={key} aria-pressed={light === key}
             onClick={() => {
               if (key !== "day") setVisited(previous => ({ ...previous, [key]: true }));
               setLight(key);
@@ -233,6 +240,9 @@ export function StudioHome() {
         </button>
         </div>
       <button className="studio-intro__experiment" type="button" aria-haspopup="dialog" aria-expanded={whiteboardOpen} aria-controls={whiteboardId} onClick={event => openWhiteboard(event.currentTarget)}>
+        <svg width="25" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="2" y="3" width="22" height="15" rx="3"/><path d="m7 22 3-4m9 4-3-4M6 13l4-4 4 3 5-5"/><circle cx="19" cy="7" r="2.4" fill="#ef981e" stroke="none"/>
+        </svg>
         {t("Try the whiteboard", "试试白板实验")}
       </button>
     </nav>

@@ -1,9 +1,9 @@
 .post-office {
   --post-leaf: #425832;
   --post-ink: #263c2b;
-  --post-soft: #615c4f;
+  --post-soft: #475c68;
   color: var(--post-ink);
-  width: min(86%, 1170px);
+  width:var(--measure);
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
@@ -13,8 +13,8 @@
 }
 .post-desk { min-width: 0; }
 .post-greeting h1 {
-  font: 750 clamp(52px, 6.9vw, 96px)/1 var(--font-display);
-  letter-spacing: -.037em;
+  font: 680 clamp(52px, 6.9vw, 96px)/1 var(--font-display);
+  letter-spacing: -.02em;
 }
 .post-greeting p {
   margin-top: 1em;
@@ -75,13 +75,13 @@
   font-size: clamp(13px, 1.1vw, 16px);
   font-weight: 540;
   border-radius: 24px;
-  color: #39492f;
-  border: 1px solid #cfd1b8;
+  color:var(--studio-ink);
+  border:1px solid #c6cfcf;
   background: transparent;
   min-height: 40px;
 }
-.post-topics button:hover { background: #ebecd8; }
-.post-topics [aria-pressed=true] { background: #dfe6cc; border-color: #788958; }
+.post-topics button:hover { background:#e9eeee; }
+.post-topics [aria-pressed=true] { background:var(--studio-ink); color:white; border-color:var(--studio-ink); }
 .post-message label { display: block; font-size: 13px; font-weight: 620; margin-bottom: 6px; color: var(--post-soft); }
 .post-message textarea {
   display: block;
@@ -97,8 +97,14 @@
   border-radius: 0;
   background: repeating-linear-gradient(transparent 0 calc(2em - 1px), #ded7c2 calc(2em - 1px) 2em);
 }
-.post-message textarea:focus { outline: 2px solid #788958; outline-offset: 5px; }
-.post-message textarea::placeholder { color: #756e60; }
+.post-message textarea:focus { outline:2px solid var(--studio-blue); outline-offset: 5px; }
+.post-message textarea::placeholder { color:#706a5e; }
+@media (prefers-reduced-motion:no-preference) {
+  .post-addresses strong span { display:inline-block; transition:transform .25s var(--turn); }
+  .post-addresses a:is(:hover,:focus-visible) strong span { transform:translate(3px,-3px); }
+  .post-stamp { transition:transform .45s var(--turn); }
+  .post-paper:focus-within .post-stamp { transform:rotate(-6deg); }
+}
 .post-tools { margin-top: 28px; justify-content: flex-start; gap: 18px; }
 .post-copy {
   background: var(--post-leaf);

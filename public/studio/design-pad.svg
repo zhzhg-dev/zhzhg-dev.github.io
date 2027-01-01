@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="260" viewBox="0 0 420 260" fill="none">
+  <defs>
+    <linearGradient id="edge" x2=".12" y2="1">
+      <stop stop-color="#526c82"/><stop offset=".37" stop-color="#263e52"/><stop offset=".86" stop-color="#172d40"/><stop offset="1" stop-color="#0d1c2c"/>
+    </linearGradient>
+    <linearGradient id="body" x2=".26" y2="1">
+      <stop stop-color="#47627b"/><stop offset=".32" stop-color="#304a61"/><stop offset=".8" stop-color="#20394f"/><stop offset="1" stop-color="#192f43"/>
+    </linearGradient>
+    <linearGradient id="face" x1=".2" y1="0" x2=".84" y2="1">
+      <stop stop-color="#607e95"/><stop offset=".33" stop-color="#486679"/><stop offset=".78" stop-color="#354f68"/><stop offset="1" stop-color="#283f59"/>
+    </linearGradient>
+    <linearGradient id="bevel" x2=".2" y2="1">
+      <stop stop-color="#a5b7bc"/><stop offset=".28" stop-color="#597286"/><stop offset=".7" stop-color="#26374a"/><stop offset="1" stop-color="#13273a"/>
+    </linearGradient>
+    <linearGradient id="grip" x2=".94" y2=".3">
+      <stop stop-color="#728799" stop-opacity=".65"/><stop offset=".5" stop-color="#536b84" stop-opacity=".04"/><stop offset="1" stop-color="#152b3c" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="1" y2="0">
+      <stop stop-color="#996536"/><stop offset=".23" stop-color="#ffdb7b"/><stop offset=".48" stop-color="#ffba45"/><stop offset=".82" stop-color="#e49736"/><stop offset="1" stop-color="#a26429"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".4" y2="1">
+      <stop stop-color="#fff3b6"/><stop offset=".27" stop-color="#ffce67"/><stop offset=".71" stop-color="#ffba45"/><stop offset="1" stop-color="#e99932"/>
+    </linearGradient>
+    <radialGradient id="goldTop" cx=".6" cy=".85" r=".89">
+      <stop stop-color="#ffd775"/><stop offset=".6" stop-color="#ffb538"/><stop offset="1" stop-color="#c87d21"/>
+    </radialGradient>
+    <radialGradient id="stickTop" cx=".6" cy=".85" r=".92">
+      <stop stop-color="#40596e"/><stop offset=".65" stop-color="#30465a"/><stop offset="1" stop-color="#172c3e"/>
+    </radialGradient>
+    <linearGradient id="shine" x2=".32" y2="1">
+      <stop stop-color="white" stop-opacity=".8"/><stop offset=".27" stop-color="white" stop-opacity=".16"/><stop offset=".6" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="#623516" stop-opacity=".19"/>
+    </linearGradient>
+    <radialGradient id="floor">
+      <stop stop-color="#7f5a2d" stop-opacity=".35"/><stop offset="1" stop-color="#a98051" stop-opacity="0"/>
+    </radialGradient>
+    <path id="wire" d="M172 68C158 1 199 4 250 24S359 50 356 24C353 3 317 9 314 40C309 87 400 34 400 85C400 122 345 91 359 147"/>
+    <path id="shell" d="M91 73H274C304 73 321 92 328 120L342 177C349 209 320 222 299 202L270 174Q262 167 248 167H117Q103 167 95 174L66 202C45 222 16 209 23 177L37 120C44 92 61 73 91 73Z"/>
+    <path id="inlay" d="M90 79H275C300 79 319 98 319 122S301 159 280 162Q266 164 254 177C241 191 219 192 205 178Q197 169 183 169Q169 169 161 178C147 192 125 191 112 177Q100 164 86 162C65 159 47 146 47 122S65 79 90 79Z"/>
+    <path id="cross" d="M-6-18H6Q8-18 8-16V-8H16Q18-8 18-6V6Q18 8 16 8H8V16Q8 18 6 18H-6Q-8 18-8 16V8H-16Q-18 8-18 6V-6Q-18-8-16-8H-8V-16Q-8-18-6-18Z"/>
+    <g id="seat">
+      <circle cy="2" r="29.5" fill="#a3b5ba" opacity=".35"/>
+      <circle r="29.5" fill="#13293a"/>
+      <circle cy="1" r="27.2" fill="url(#edge)" stroke="#526b7f" stroke-width=".8"/>
+      <circle cy="2" r="24" fill="#101f30"/>
+      <circle cy="1" r="22" fill="url(#bevel)"/>
+      <circle cy="2" r="19" fill="#162839"/>
+    </g>
+    <g id="cap">
+      <circle cy="1.8" r="13.2" fill="#90a8b1" opacity=".52"/>
+      <circle r="13.2" fill="#122639"/>
+      <circle cy="1.1" r="11.2" fill="#0c1827"/>
+      <circle cy="-.6" r="11" fill="currentColor"/>
+      <circle cy="-2.2" r="10.6" fill="currentColor"/>
+      <circle cy="-2.2" r="10.6" fill="url(#shine)"/>
+      <path d="M-8-6Q-5-12 1-11" stroke="white" stroke-opacity=".58" stroke-width="1.2" stroke-linecap="round"/>
+    </g>
+    <g id="bolt">
+      <circle cy=".8" r="3.2" fill="#536c7e"/><circle r="3.2" fill="#112636"/>
+      <circle cy="-.3" r="2.2" fill="url(#bevel)"/>
+      <path d="M-1 1 1-1" stroke="#142636" stroke-linecap="round"/>
+    </g>
+    <g id="key">
+      <rect x="-12" y="-6" width="24" height="14" rx="7" fill="#71899b"/>
+      <rect x="-12" y="-7" width="24" height="14" rx="7" fill="#162a40"/>
+      <rect x="-10.5" y="-6" width="21" height="10" rx="5" fill="url(#body)" stroke="#668093" stroke-width=".75"/>
+    </g>
+    <g id="rib">
+      <path d="M0 0 11 10" stroke="#142a3b" stroke-width="2.5"/>
+      <path d="M0 1 11 11" stroke="#587184" stroke-width=".8"/>
+    </g>
+    <g id="vent">
+      <rect x="-1.6" y="-4" width="3.2" height="9" rx="1.6" fill="#7a92a1"/>
+      <rect x="-1.6" y="-5" width="3.2" height="9" rx="1.6" fill="#172936"/>
+    </g>
+  </defs>
+  <ellipse cx="179" cy="220" rx="164" ry="25" fill="url(#floor)" opacity=".56" transform="rotate(-5 179 220)"/>
+  <ellipse cx="69" cy="237" rx="55" ry="13" fill="url(#floor)"/>
+  <ellipse cx="309" cy="207" rx="55" ry="12" fill="url(#floor)"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <use href="#wire" stroke="#795d42" stroke-opacity=".12" stroke-width="8" y="4"/>
+    <use href="#wire" stroke="#14283a" stroke-width="7"/>
+    <use href="#wire" stroke="#415c72" stroke-width="3.2" y="-1"/>
+    <use href="#wire" stroke="#9eb3b8" stroke-width=".8" y="-2"/>
+    <g transform="translate(358 142) rotate(-15)">
+      <path d="M-4 0H4L5 9H-5Z" fill="url(#body)" stroke="#182f42"/>
+      <path d="M-3 2H3M-3 5H3" stroke="#0e2233" stroke-width="1.6"/>
+      <rect x="-5.4" y="26" width="10.8" height="11" rx="1.8" fill="url(#metal)" stroke="#8e6235" stroke-width="1.3"/>
+      <path d="M-2 33H2" stroke="#885d2c" stroke-width="1.6"/>
+      <rect x="-8" y="8" width="16" height="21" rx="4" fill="url(#body)" stroke="#182f42" stroke-width="1.6"/>
+      <rect x="-6.4" y="10" width="12.8" height="16.5" rx="3" fill="url(#metal)"/>
+      <path d="M-3 16H3M-3 19H3M-3 22H3" stroke="#94642f" stroke-width="1.3"/>
+    </g>
+    <g transform="rotate(-9 183 145)">
+      <path d="M59 89V80Q59 65 75 65H113Q121 65 121 73V84M306 89V80Q306 65 290 65H252Q244 65 244 73V84" fill="url(#body)" stroke="#162a3b" stroke-width="2.2"/>
+      <path d="M64 74Q66 67 77 67H112M301 74Q299 67 288 67H253" stroke="#7390a1" stroke-width="2"/>
+      <path d="M176 59H190L193 77H173Z" fill="url(#edge)" stroke="#17293b" stroke-width="1.8"/>
+      <path d="M177 63H189M176 67H190" stroke="#111e2a" stroke-width="2"/>
+      <rect x="169" y="69" width="28" height="9" rx="4" fill="url(#metal)" stroke="#1b2d3e" stroke-width="2"/>
+      <use href="#shell" y="9" fill="url(#edge)" stroke="#102334" stroke-width="2.5"/>
+      <use href="#shell" y="4.6" fill="url(#edge)" stroke="#42617a" stroke-width="1"/>
+      <use href="#shell" fill="url(#body)" stroke="#132639" stroke-width="2"/>
+      <path d="M25 179 39 120Q49 76 91 76H274Q315 76 326 120" stroke="#7b93a2" stroke-width="2.1"/>
+      <path d="M26 180 40 123Q47 168 95 170L66 199Q53 211 40 207Q21 200 26 180Z" fill="url(#grip)"/>
+      <path d="M339 180 325 123Q318 168 270 170L299 199Q312 211 325 207Q344 200 339 180Z" fill="url(#grip)"/>
+      <path d="M45 134Q54 161 77 165L95 170M320 134Q311 161 288 165L270 170" stroke="#122635" stroke-width="1.3"/>
+      <g transform="translate(45 166)">
+        <use href="#rib"/><use href="#rib" x="-4" y="5"/><use href="#rib" x="-8" y="10"/>
+      </g>
+      <g transform="translate(320 166) scale(-1 1)">
+        <use href="#rib"/><use href="#rib" x="-4" y="5"/><use href="#rib" x="-8" y="10"/>
+      </g>
+      <use href="#inlay" y="2.7" fill="#172f42" stroke="#152637" stroke-width="2"/>
+      <use href="#inlay" fill="url(#face)" stroke="url(#bevel)" stroke-width="2.6"/>
+      <path d="M52 107Q63 81 91 81H274Q297 81 309 100" stroke="#cfdee0" stroke-opacity=".35" stroke-width="1.4"/>
+      <use href="#bolt" x="126" y="92"/><use href="#bolt" x="239" y="92"/>
+      <use href="#bolt" x="46" y="198"/><use href="#bolt" x="319" y="198"/>
+      <rect x="158" y="88" width="49" height="7" rx="3.5" fill="#1f354b"/>
+      <rect x="160" y="90" width="24" height="3" rx="1.5" fill="#ffba45"/>
+      <path d="M187 91.5H193M197 91.5H204" stroke="#7b95a1" stroke-width="3"/>
+      <use href="#key" x="149" y="112"/>
+      <path d="M145 111H153" stroke="#fff9e9" stroke-width="1.65"/>
+      <use href="#key" x="216" y="112"/>
+      <path d="M214 108 220 111 214 114Z" fill="#fff9e9"/>
+      <g transform="translate(182.5 113)">
+        <circle cy="1.5" r="12.3" fill="#7792a4"/><circle r="12.3" fill="#192f42"/>
+        <circle cy="-1" r="10" fill="url(#body)" stroke="#7390a3"/>
+        <path d="M-5 0Q0 7 5 0L0-6Z" fill="#ffca64"/>
+        <path d="M0-6V3L5 0Z" fill="#de8a35"/>
+      </g>
+      <g transform="translate(182.5 143)">
+        <use href="#vent" x="-12" transform="scale(1 .54)"/>
+        <use href="#vent" x="-6" transform="scale(1 .88)"/>
+        <use href="#vent" transform="scale(1 1.16)"/>
+        <use href="#vent" x="6" transform="scale(1 .88)"/>
+        <use href="#vent" x="12" transform="scale(1 .54)"/>
+      </g>
+      <g transform="translate(89 121)">
+        <use href="#seat"/>
+        <circle cy="1" r="23" fill="#ac6221" stroke="#101e2b"/>
+        <circle cy="-3.5" r="23.3" fill="url(#gold)" stroke="#ffdc87"/>
+        <circle cy="-4.4" r="20.3" stroke="#b46d26" stroke-width="2.7" stroke-dasharray=".6 3.35" opacity=".67"/>
+        <circle cy="-4.4" r="16.7" fill="url(#goldTop)" stroke="#ffe297" stroke-width="1.1"/>
+        <path d="M-10 6Q0 13 10 6" stroke="#fff5c2" stroke-width="1.3" opacity=".7"/>
+      </g>
+      <g transform="translate(136 158)">
+        <circle cy="1.3" r="24.8" fill="#6e899a"/>
+        <circle r="24.8" fill="#1f364a"/>
+        <circle r="22.4" fill="#284358"/>
+        <use href="#cross" y="1.8" fill="#101d2c" stroke="#0d1f30" stroke-width="2.4"/>
+        <use href="#cross" y="-1.8" fill="url(#edge)" stroke="url(#bevel)" stroke-width="1.3"/>
+        <circle cy="-2" r="5" fill="#132637" stroke="#466178" stroke-width=".7"/>
+        <path d="M-3-12 0-16 3-12M-3 8 0 12 3 8M-10-5-14-2-10 1M10-5 14-2 10 1" fill="#d9e0d5"/>
+      </g>
+      <g transform="translate(230 158)">
+        <use href="#seat" transform="scale(.88)"/>
+        <circle r="19.9" fill="#101f30"/>
+        <circle cy="-3" r="20.3" fill="url(#body)" stroke="url(#bevel)" stroke-width="1.75"/>
+        <circle cy="-3.6" r="17.8" stroke="#8eabb9" stroke-width="1.7" stroke-dasharray=".5 3.38" opacity=".68"/>
+        <circle cy="-3.7" r="14.6" fill="url(#stickTop)" stroke="#506a80"/>
+      </g>
+      <g transform="translate(277 122)">
+        <use href="#cap" y="-20" color="#fff3d4"/>
+        <use href="#cap" x="20" color="#f07357"/>
+        <use href="#cap" y="20" color="#ffb63d"/>
+        <use href="#cap" x="-20" color="#65b3a1"/>
+        <g stroke-width="2.2">
+          <path d="M0-27 4-22 0-17-4-22Z" stroke="#344f65"/>
+          <circle cx="20" cy="-2" r="4" stroke="#fff8de"/>
+          <path d="M-3 18H3M0 15V21" stroke="#303b46"/>
+          <path d="M-22-5-18-2-22 1" stroke="#fff8de"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -24,6 +24,24 @@
 .resume-sheet a:hover { color: var(--resume-blue); text-decoration-color: currentColor; }
 .resume-intro { display: flex; gap: 16px; align-items: end; justify-content: space-between; }
 .resume-intro h1 { font: 780 3.55em/1 var(--font-display); letter-spacing: -.055em; }
+@media screen {
+  .resume-view { --resume-blue:#28526d; }
+  .resume-sheet { position:relative; background:#fffefa; border:1px solid #162f431a; box-shadow:0 12px 44px -15px #162f4326; }
+  .resume-sheet::before {
+    content:""; height:5px; position:absolute; inset:0 0 auto;
+    background:linear-gradient(to right, var(--resume-ink) 88%, #f4ab45 88%);
+    border-radius:9px 9px 0 0;
+  }
+  .resume-intro h1 { letter-spacing:-.016em; font-weight:690; }
+  .resume-intro h1::after {
+    content:""; width:.17em; height:.17em; display:inline-block; margin-left:.02em;
+    border-radius:50%; background:#e88112;
+  }
+  .resume-intro { padding-bottom:1.2em; border-bottom:1px solid var(--paper-rule); }
+  .resume-view .resume-sheet h2 { padding-bottom:.35em; margin-top:1.1em; }
+  .resume-sheet .resume-job + .resume-job { margin-top:1.3em; }
+  .resume-job :is(time, .resume-line p) { font-variant-numeric:tabular-nums; }
+}
 .resume-intro p { font-weight: 620; font-size: 1.15em; color: var(--resume-blue); margin-top: .35em; }
 .resume-links { display: grid; justify-items: end; gap: .26em; font-size: .88em; }
 .resume-sheet h2 {

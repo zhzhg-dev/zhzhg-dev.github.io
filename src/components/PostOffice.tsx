@@ -92,7 +92,7 @@ export function PostOffice() {
       </div>
       <div className="post-message">
         <label htmlFor={messageId}>{t("Your draft", "消息草稿")}</label>
-        <textarea ref={editor} id={messageId} value={draft} rows={4} autoComplete="off" aria-describedby={messageId + "-help"}
+        <textarea ref={editor} id={messageId} name="message" value={draft} rows={4} autoComplete="off" aria-describedby={messageId + "-help"}
           onChange={event => { resetCopy(); setDrafts({ ...drafts, [topic]: event.target.value }); }}
           placeholder={t("Pick a topic or write your own note…", "选个话题，或直接写下你的想法…")} />
       </div>

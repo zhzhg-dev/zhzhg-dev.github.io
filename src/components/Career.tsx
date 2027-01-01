@@ -196,7 +196,7 @@ function DesignScenario() {
         </div>
       </div>
     </div>
-    <div id="playground"><DesignPlayground /></div>
+    <div id="playground" tabIndex={-1}><DesignPlayground /></div>
   </div>;
 }
 
@@ -225,7 +225,7 @@ export function Career() {
   useEffect(() => {
     // The browser may try to resolve a deep link before React mounts its target.
     const id = window.location.hash.slice(1);
-    if (id !== "game-design-agent" && id !== "model-evaluation") return;
+    if (!["game-design-agent", "model-evaluation", "playground"].includes(id)) return;
     const target = document.getElementById(id);
     target?.focus({ preventScroll: true });
     target?.scrollIntoView({ block: "start", behavior: "instant" });
@@ -239,6 +239,21 @@ export function Career() {
           <p className="career-role">{current.role}</p>
           <p className="career-date">{current.period}</p>
         </div>
+        <a className="career-pad" href="#playground"
+          onPointerMove={event => {
+            if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            const link = event.currentTarget;
+            const box = link.getBoundingClientRect();
+            link.style.setProperty("--tilt-y", ((event.clientX - box.left) / box.width - .5) * 20 + "deg");
+            link.style.setProperty("--tilt-x", (.5 - (event.clientY - box.top) / box.height) * 16 + "deg");
+          }}
+          onPointerLeave={event => {
+            event.currentTarget.style.removeProperty("--tilt-x");
+            event.currentTarget.style.removeProperty("--tilt-y");
+          }}>
+          <img src="/studio/design-pad.svg" alt="" width="420" height="260" draggable="false" />
+          <span>{t("Try the mechanics lab", "试试玩法实验台")} <span aria-hidden="true">↓</span></span>
+        </a>
         <div className="career-product">
           <p className="career-thesis">{t("Where can AI change how a game is made?", "AI 能改变游戏研发的哪一步？")}</p>
           <p className="career-description">{t(

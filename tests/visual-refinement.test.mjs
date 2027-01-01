@@ -13,6 +13,19 @@ function primaryNavigation(html) {
   return elements(html, "nav").find(nav => nav["aria-label"] === "Primary navigation");
 }
 
+test("the illustrated gamepad is a real keyboard link to the independent mechanics lab", () => {
+  const page = renderAt(App, { page: "experience" });
+  const pad = elements(page, "a").find(link => link.class === "career-pad");
+  assert.equal(pad.href, "#playground");
+  assert.match(pad.text, /mechanics lab/i);
+  assert.match(pad.markup, /<img [^>]*src="\/studio\/design-pad\.svg"[^>]*alt=""[^>]*width="420" height="260"/);
+  const lab = elements(page, "div").find(el => el.id === "playground");
+  assert.equal(lab.tabindex, "-1");
+  assert.match(lab.text, /Independent interactive example/);
+  const svg = readFileSync(resolve(repository, "public/studio/design-pad.svg"), "utf8");
+  assert.doesNotMatch(svg, /<script|<foreignObject|href="(?!#)/i);
+});
+
 test("all routes expose the same five real tabs, exactly one active tab and one primary heading", () => {
   for (const page of ["home", "projects", "contact", "experience", "campus", "resume"]) {
     const html = renderAt(App, { page });

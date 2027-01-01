@@ -49,6 +49,10 @@ function ContactPanel() {
       <p>{t("Hiring for a Game AI product role? I’d love to hear what your team is building.","正在组建游戏 AI 产品团队？欢迎聊聊你们想做的工具，以及想帮研发团队解决的问题。")}</p>
       <a href={href("/contact/")}>{t("Say hello", "打个招呼")}<span aria-hidden="true"> ↗</span></a>
     </div>
+    <svg className="signoff-road" viewBox="0 0 620 360" fill="none" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M655 64C531 5 473 104 512 217C554 338 384 363 290 308C201 256 291 139 173 156C42 175 181 359 31 394" stroke="currentColor" strokeWidth="42"/>
+      <path d="M655 64C531 5 473 104 512 217C554 338 384 363 290 308C201 256 291 139 173 156C42 175 181 359 31 394" stroke="#a6b9be" strokeOpacity=".63" strokeWidth="2" strokeDasharray="11 10"/>
+    </svg>
     <div aria-hidden="true" className="signoff-art"/>
   </section>;
 }

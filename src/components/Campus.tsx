@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { community, education, type Education } from "../data/profile";
 import { backgroundZh } from "../data/background.zh";
 import { useLanguage } from "../i18n";
@@ -40,6 +41,13 @@ function Pin({ index }: { index: number }) {
 }
 
 export function Campus() {
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!["education-title", "honours", "community-title", "leadership"].includes(id)) return;
+    const target = document.getElementById(id);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, []);
   const { t, language } = useLanguage();
   const schools: Education[] = language === "zh" ? backgroundZh.education : education;
   const field = language === "zh" ? backgroundZh.community : community;
