@@ -74,12 +74,12 @@ test("localized internal addresses retain route, query and project hash without 
 
 const pageCopy = {
   home: {
-    zh: ["游戏 AI 产品管理", "腾讯光子工作室群", "策划的第一个问题。", "新手引导卡片", "了解我的工作", "查看简历", "EvoVox", "L2R", "PeakWindow"],
-    en: ["Game AI Product Management", "Tencent’s LIGHTSPEED STUDIOS", "What should a designer ask first?", "onboarding cards", "Explore my work", "View résumé", "EvoVox", "L2R", "PeakWindow"],
+    zh: ["游戏 AI 产品管理", "腾讯光子工作室群", "游戏策划智能体", "竞品研究与多模态创作", "了解我的工作", "查看简历", "EvoVox", "L2R", "PeakWindow"],
+    en: ["Game AI Product Management", "Tencent’s LIGHTSPEED STUDIOS", "Game Design Agent", "studio’s collective knowledge", "Explore my work", "View résumé", "EvoVox", "L2R", "PeakWindow"],
   },
   experience: {
-    zh: ["为游戏策划开发 AI 智能体", "腾讯光子工作室群", "职责与成果", "研究生助教", "融媒采编", "奥克兰大学", "洛阳广播电视台"],
-    en: ["An AI agent for game designers.", "Tencent / LIGHTSPEED STUDIOS", "Details & outcomes", "Graduate Teaching Assistant", "Multimedia Reporting & Editing Intern", "University of Auckland", "Luoyang Radio and Television Station"],
+    zh: ["游戏策划智能体", "假想策划案例", "腾讯光子工作室群", "职责与成果", "研究生助教", "融媒采编", "奥克兰大学", "洛阳广播电视台"],
+    en: ["Game Design Agent", "A fictional racing game", "Tencent / LIGHTSPEED STUDIOS", "Details & outcomes", "Graduate Teaching Assistant", "Multimedia Reporting & Editing Intern", "University of Auckland", "Luoyang Radio and Television Station"],
   },
   campus: {
     zh: ["校园与荣誉", "教育背景", "本科荣誉", "志愿活动", "信息技术硕士", "西南民族大学", "国家级优秀团队", "学生会宣传部负责人"],
@@ -94,8 +94,8 @@ const pageCopy = {
     en: ["Say hello.", "A conversation", "Code & experiments", "Game AI", "LinkedIn", "GitHub", "View or print my résumé", "Hiring"],
   },
   resume: {
-    zh: ["游戏 AI 产品管理实习生", "打印或另存为 PDF", "代表项目", "教育背景与荣誉", "专业技能", "两期模型评测", "优秀毕业生", "国家级优秀团队"],
-    en: ["Game AI Product Management Intern", "Print or save PDF", "Selected projects", "Education & honours", "Skills", "two model evaluation briefings", "Outstanding Graduate", "National Outstanding Team"],
+    zh: ["游戏 AI 产品管理实习生", "打印或另存为 PDF", "代表项目", "教育背景与荣誉", "专业技能", "游戏策划智能体", "游戏机制", "优秀毕业生", "国家级优秀团队"],
+    en: ["Game AI Product Management Intern", "Print or save PDF", "Selected projects", "Education & honours", "Skills", "AI agent for game designers", "gameplay mechanics", "Outstanding Graduate", "National Outstanding Team"],
   },
 };
 
@@ -202,7 +202,8 @@ test("the bilingual hero identifies Tencent; Experience and Résumé keep the fu
       assert.match(internship.text, copy.employer);
       assert.ok(internship.text.includes(copy.start));
       assert.match(internship.text, copy.scope);
-      assert.match(internship.text, language === "zh" ? /团队采纳/ : /adopted/i);
+      assert.match(internship.text, language === "zh" ? /竞品研究与多模态创作/ : /competitive research and multimodal creation/i);
+      assert.doesNotMatch(internship.text, /采纳|开场问题|人设|新手引导|汇报材料|starter questions|onboarding cards|persona prompt|briefings/i);
       assert.doesNotMatch(internship.markup, /<details\b|<dl\b|\d+\s*[%％]/, "no unsupported business outcomes");
       assert.ok(teaching.text.includes(copy.teaching));
       assert.match(teaching.text, copy.end);
@@ -298,8 +299,8 @@ test("the independent game design demo localises and recomputes all three mechan
   assert.equal(range().props.value, 12);
   assert.match(reply(), /240 m/);
   for (const page of ["home", "experience"]) {
-    assert.match(plainText(renderPage(page, "en")), /scripted demo.*No live AI or Tencent software/);
-    assert.match(plainText(renderPage(page, "zh")), /脚本演示.*未接入在线模型或腾讯产品/);
+    assert.match(plainText(renderPage(page, "en")), /Independent interactive example using preset rules/);
+    assert.match(plainText(renderPage(page, "zh")), /独立制作的互动示例，基于预设规则运行/);
   }
 });
 

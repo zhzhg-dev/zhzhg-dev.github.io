@@ -15,9 +15,9 @@ export function StudioStory() {
     <section id="studio-about" className="agent-feature" aria-labelledby="agent-heading">
       <div className="agent-lead">
         <p className="studio-byline"><img src="/studio/portrait.webp" alt="" loading="lazy" width="52" height="52" />Tencent<br/>LIGHTSPEED STUDIOS</p>
-        <h2 id="agent-heading">{t("What should a designer ask first?", "策划的第一个问题。")}</h2>
-        <p>{t("Before a designer types a word, what should an agent offer? At Tencent, I designed the first three questions, defined how the agent responds and created the onboarding cards. The team adopted all three designs.", "策划还没打出第一个字，智能体该先展示什么？在腾讯光子，我独立设计了三个开场问题、智能体的角色与回答方式，以及新手引导卡片。三项方案都被团队采纳。")}</p>
-        <a className="read-case" href={href("/experience/#contributions")}>{t("Read my Tencent case study", "查看腾讯工作案例")}</a>
+        <h2 id="agent-heading">{t("Game Design Agent", "游戏策划智能体")}</h2>
+        <p>{t("At Tencent’s LIGHTSPEED STUDIOS, I helped build an AI agent that brings a studio’s collective knowledge into the creative process. Game designers can explore how other games solve a problem, revisit their own team’s design decisions and turn a new idea into an illustrated pitch.", "在腾讯光子，我参与研发了游戏策划智能体。它将团队积累的项目知识、竞品研究与多模态创作融入同一套策划流程。策划可以从一个玩法构想出发，追溯设计初衷、拆解同类游戏的机制，再把新想法变成团队可以共同推敲的图文提案。")}</p>
+        <a className="read-case" href={href("/experience/#tencent")}>{t("Explore the game design workflow", "了解智能体如何辅助游戏设计")}</a>
       </div>
       <div id="playground"><DesignPlayground /></div>
     </section>

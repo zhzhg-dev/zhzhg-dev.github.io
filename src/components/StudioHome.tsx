@@ -14,7 +14,7 @@ type StudioSpot = "build" | "think" | "home";
 export function StudioHome() {
   const { t, href } = useLanguage();
   const spots: { id: StudioSpot; label: string; title: string; description: string; href: string; link: string }[] = [
-    { id: "build", label: t("Game design agent", "游戏策划智能体"), title: t("Inside a design brief", "打开策划案"), description: t("How would you design a racing game for first-time players? Try a fictional design exercise inspired by the work I do.", "如何为第一次接触赛车游戏的玩家设计玩法？试试我为网站独立设计的策划练习。"), href: "#playground", link: t("Try the demo", "试试策划演示") },
+    { id: "build", label: t("Game design agent", "游戏策划智能体"), title: t("Inside a design brief", "打开策划案"), description: t("How do you give a trailing driver a way back without taking the lead away from someone else? Explore the design trade-off.", "如何给落后的车手创造反超机会，又不抹掉领先者的优势？看看游戏策划智能体能怎样帮助策划思考这个问题。"), href: "#playground", link: t("Try the mechanics lab", "试试玩法实验台") },
     { id: "think", label: t("On the board", "白板上的想法"), title: t("A little mathematical curiosity.", "一点数学上的好奇心。"), description: t("My background is in Information and Computational Science. I like understanding the assumptions behind a model, not just the answer it gives.", "我的本科专业是信息与计算科学。我喜欢弄清楚模型背后的假设，而不只是拿到一个答案。"), href: "/campus/#education-title", link: t("My background", "我的学习背景") },
     { id: "home", label: t("Auckland time", "奥克兰时钟"), title: t("A window on New Zealand", "从窗外看新西兰"), description: t("One camera, a mountain and a question: is the summit behind a cloud, or has the light just changed?", "固定机位前的雪山被云遮住了，还是仅仅因为光线变了，就让模型做出了不同判断？"), href: "/projects/#peakwindow", link: t("Explore PeakWindow", "探索 PeakWindow") },
   ];

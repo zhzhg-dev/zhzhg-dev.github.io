@@ -134,7 +134,7 @@ export function DesignPlayground() {
   const brief = choices[task];
   const value = settings[task];
   const unit = value + " " + brief.unit;
-  const title = t("Game design agent", "游戏策划智能体");
+  const title = t("Game mechanics lab", "玩法实验台");
   return <div className="design-unit" role="group" aria-label={title}>
     <div className="design-unit__head">
       <strong>{title}</strong>
@@ -170,46 +170,33 @@ export function DesignPlayground() {
         </div>
       </div>
     </div>
-    <p className="design-unit__note">{t("My scripted demo. No live AI or Tencent software.", "个人设计的脚本演示，未接入在线模型或腾讯产品。")}</p>
+    <p className="design-unit__note">{t("Independent interactive example using preset rules.", "独立制作的互动示例，基于预设规则运行。")}</p>
   </div>;
 }
 
-function Contributions() {
+function DesignScenario() {
   const { t } = useLanguage();
-  const topics = [
-    {
-      title: t("The first three questions", "从第一屏的三个问题开始"),
-      text: t("I wrote the three starter questions, the instructions behind each one and the expected response. I also designed the onboarding cards that show a new user which task to try first.",
-        "我独立设计了首次打开智能体时看到的三个推荐问题，为每个问题编写底层指令、明确预期回答，并设计新手引导卡片，帮助策划从具体任务上手。"),
-    },
-    {
-      title: t("How the agent answers", "定义智能体如何回答"),
-      text: t("I wrote the persona prompt to define how the agent responds to designers, what falls within its role and where to draw the line. I also proposed a visual identity and interactions for a digital companion.",
-        "我独立编写了智能体的角色提示词，定义它与策划交流的方式、专业身份和回答边界。我还提交了虚拟伙伴的形象与交互方案。"),
-    },
-    {
-      title: t("Testing the full workflow", "验证跨端工作流"),
-      text: t("I tested both web and desktop clients, from importing a document to checking citations in an answer. I reproduced bugs, distinguished them from interaction issues and retested fixes with the team.",
-        "从导入文档到核对回答中的引用，我在网页端和桌面端逐项测试。复现异常时先区分功能缺陷与交互问题，再和团队沟通、跟进修复并回归验证。"),
-    },
-    {
-      title: t("Which models fit game development?", "哪些模型适合游戏研发？"),
-      text: t("I turned model evaluation results and public benchmarks into two briefings with speaker notes. I compared how models handled visual reasoning and code generation, highlighting where their abilities fell short of a developer’s needs.",
-        "我将团队评测结果与公开基准整理成两期评测汇报和讲稿，对照多模态推理和代码生成案例，说明不同模型能处理哪些游戏研发任务，又在哪些环节遇到瓶颈。"),
-    },
-  ];
   return <div className="career-story" id="contributions">
-    <div>
-      <h2>{t("What I designed", "我的产品设计与交付")}</h2>
-      <p>{t("The team adopted three of my designs: the starter questions, the agent’s persona prompt and the onboarding cards.",
-        "我独立设计的初始问题、智能体角色提示词和新手引导卡片，均获团队采纳。")}</p>
+    <div className="career-example">
+      <p className="scenario-label">{t("A fictional racing game", "假想策划案例 · 赛车游戏")}</p>
+      <h2>{t("What makes a comeback feel earned?", "怎样让逆转靠实力？")}</h2>
+      <p>{t("Give a trailing driver a chance to catch up without making the leader feel that the game has taken away their lead. Where would a designer start?", "落后的车手需要反超的机会，领先的车手也不希望辛苦建立的优势被系统抹掉。策划可以怎样借助智能体解决这个矛盾？")}</p>
+      <div className="career-story__list">
+        <div>
+          <h3>{t("Start with the game’s design principles", "回到项目的设计初衷")}</h3>
+          <p>{t("Ask the agent to trace an earlier decision through the design documents. If the game rewards clean cornering, that skill should also drive the comeback.", "让智能体从设计文档中找到团队当初为什么强调过弯技巧。如果精准操控是比赛的核心，反超机制也应该奖励这种能力。")}</p>
+        </div>
+        <div>
+          <h3>{t("Compare the choices other games make", "拆解同类游戏的追赶机制")}</h3>
+          <p>{t("Compare a hidden speed bonus with a boost earned on corner exit. Both close the gap. Only one gives the driver a move to master.", "对比两种思路：给落后者隐性提速，或让车手在精准出弯时获得加速。两者都能缩小差距，后者却给了玩家一个值得练习的动作。")}</p>
+        </div>
+        <div>
+          <h3>{t("Make the idea visible", "把想法变成可评审的提案")}</h3>
+          <p>{t("Sketch the racing line and the boost cue with the agent. Put the rule and the visual concept side by side so the team can decide what to prototype.", "借助智能体生成弯道路线与加速提示的概念图，配上触发规则。策划、美术和程序可以对着同一份提案，讨论下一步要验证的玩法。")}</p>
+        </div>
+      </div>
     </div>
-    <div className="career-story__list">
-      {topics.map(({ title, text }) => <div key={title}>
-        <h3>{title}</h3>
-        <p>{text}</p>
-      </div>)}
-    </div>
+    <div id="playground"><DesignPlayground /></div>
   </div>;
 }
 
@@ -240,18 +227,24 @@ export function Career() {
       <div className="career-intro">
         <div className="career-heading">
           <p className="career-company">{current.organisation}</p>
-          <h1 id="work-title">{t("An AI agent for game designers.", "为游戏策划开发 AI 智能体")}</h1>
+          <h1 id="work-title">{t("Game Design Agent", "游戏策划智能体")}</h1>
           <p className="career-role">{current.role}</p>
           <p className="career-date">{current.period}</p>
-          <p className="career-description">{t(
-            "I help build an agent that game designers can ask about project documents, competing games and design ideas. I designed how the conversation starts and how the agent responds.",
-            "在腾讯光子，我参与开发面向游戏策划的 AI 智能体，帮助团队检索项目文档、研究竞品和探索玩法。我负责设计策划如何发起第一次对话，以及智能体怎样回应。"
-          )}</p>
-          <a href="#contributions">{t("See my contributions", "了解我的具体贡献")} <span aria-hidden="true">↓</span></a>
         </div>
-        <div id="playground"><DesignPlayground /></div>
+        <div className="career-product">
+          <p className="career-thesis">{t("A studio’s collective knowledge, at the designer’s fingertips.", "让团队积累的研发经验，成为新玩法的起点。")}</p>
+          <p className="career-description">{t(
+            "At Tencent’s LIGHTSPEED STUDIOS, I helped build an AI agent for game designers. Powered by the studio’s knowledge engine, it connects project documentation, competitive research and multimodal creation in a single workspace.",
+            "在腾讯光子工作室群，我参与研发了面向游戏策划的 AI 智能体。它以光子自研的知识引擎为基础，将项目知识库、竞品研究与多模态创作连接在同一个策划工作空间里。"
+          )}</p>
+          <p className="career-description">{t(
+            "A designer can ask why a mechanic evolved, compare how other games approach the same challenge, then develop a proposal with rules and concept art for the team to review.",
+            "面对一个新的设计难题，策划可以追溯一项机制的演变，比较不同游戏的解法，再结合自身项目的世界观与玩法规则，构思新机制，生成可供团队评审的图文提案。"
+          )}</p>
+          <a href="#contributions">{t("Follow a design decision", "看一个玩法设计案例")} <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
-      <Contributions />
+      <DesignScenario />
     </article>
     <div className="career-earlier">
       <h2>{t("Before Tencent", "此前的职业经历")}</h2>

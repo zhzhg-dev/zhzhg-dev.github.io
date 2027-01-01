@@ -12,18 +12,9 @@ export function Resume() {
       ...tencent,
       employer: t("Tencent LIGHTSPEED STUDIOS", "腾讯光子工作室群"),
       bullets: [
-        t(
-          "Helped develop an AI agent for game designers. Designed its persona, three starter questions and onboarding cards, all adopted by the team.",
-          "参与开发面向游戏策划的 AI 智能体，独立设计角色提示词、三个起始问题及新手引导卡片，三项方案均获团队采纳。",
-        ),
-        t(
-          "Tested knowledge retrieval, source citations and multimodal tools across web and desktop, documenting defects and retesting fixes with product, engineering and QA.",
-          "在网页与桌面客户端验证知识检索、引用溯源与多模态工具，复现并记录缺陷，协同产品、研发及测试团队开展回归验证。",
-        ),
-        t(
-          "Prepared two model evaluation briefings comparing multimodal reasoning and coding capabilities for game development.",
-          "结合游戏研发案例，对比前沿大模型的多模态理解与代码生成能力，完成两期模型评测汇报材料及讲稿。",
-        ),
+        tencent.summary,
+        t("My second focus is evaluating where frontier models can support game development, particularly in visual reasoning and code generation.",
+          "同时关注前沿大模型在游戏研发中的应用潜力，聚焦多模态推理与代码生成的能力边界。"),
       ],
     },
     {

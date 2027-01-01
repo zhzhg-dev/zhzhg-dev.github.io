@@ -16,12 +16,12 @@ test("Home features a single Tencent design case, a portrait and three distinct 
   assert.equal(elements(introduction.markup, "h2").length, 1);
   assert.match(introduction.markup, /<img\b[^>]*portrait\.webp[^>]*loading="lazy"/);
   assert.doesNotMatch(introduction.markup, /study-notebook|<canvas\b|<iframe\b/);
-  for (const fact of ["Tencent", "LIGHTSPEED STUDIOS", "three questions", "onboarding", "adopted"]) {
+  for (const fact of ["Tencent", "LIGHTSPEED STUDIOS", "Game Design Agent", "studio’s collective knowledge", "illustrated pitch"]) {
     assert.ok(introduction.text.includes(fact), fact);
   }
-  assert.match(introduction.text, /scripted demo.*No live AI or Tencent software/);
+  assert.match(introduction.text, /Independent interactive example using preset rules/);
   assert.doesNotMatch(introduction.text, /currently (?:am |working as )?a graduate teaching assistant|and Graduate Teaching Assistant at/i);
-  assert.ok(elements(introduction.markup, "a").some(link => link.href === "/experience/#contributions"));
+  assert.ok(elements(introduction.markup, "a").some(link => link.href === "/experience/#tencent"));
   const research = section(html, "research-heading");
   assert.equal(research.id, "questions");
   const cases = elements(research.markup, "a").filter(link => link.href.startsWith("/projects/#"));
@@ -71,11 +71,13 @@ test("Home directs recruiters to the dedicated work record, keeping full outcome
   }
   const contributions = elements(work.markup, "div").find(item => item.id === "contributions");
   assert.deepEqual(elements(contributions.markup, "h3").map(item => item.text), [
-    "The first three questions", "How the agent answers", "Testing the full workflow", "Which models fit game development?",
+    "Start with the game’s design principles", "Compare the choices other games make", "Make the idea visible",
   ]);
-  assert.match(contributions.text, /adopted three of my designs/);
-  assert.match(contributions.text, /two briefings with speaker notes/);
-  assert.match(contributions.text, /web and desktop clients/);
+  assert.match(contributions.text, /fictional racing game/i);
+  assert.match(contributions.text, /hidden speed bonus/);
+  assert.match(entries[0].text, /studio’s knowledge engine/);
+  assert.match(entries[0].text, /project documentation, competitive research and multimodal creation/);
+  assert.doesNotMatch(section(html, "agent-heading").text + entries[0].text, /starter questions|onboarding|persona prompt|test(ed|ing) the full workflow|briefings with speaker notes/i);
   assert.match(entries[1].text, /about 30 students across two weekly COMPSCI 111 labs/);
   assert.match(entries[2].text, /credited video on WeChat Channels had 235 likes, 155 shares and 5 comments/);
 });

@@ -85,7 +85,7 @@ export const experience: Experience[] = [
     role: "Game AI Product Management Intern",
     organisation: "Tencent / LIGHTSPEED STUDIOS",
     period: "16 Nov 2026 — Present",
-    summary: "I helped develop an AI agent for game designers, shaping its behaviour, starter questions and onboarding across a game development knowledge platform.",
+    summary: "Co-developed an AI agent for game designers that brings project knowledge, competitive research and multimodal creation into one workspace. Designers can trace the reasoning behind earlier decisions, compare gameplay mechanics and develop illustrated design proposals.",
     status: "current",
     scope: "Based in Auckland, New Zealand.",
   },
