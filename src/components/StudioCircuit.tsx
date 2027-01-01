@@ -7,17 +7,18 @@ import type { FloorState, Lighting } from "../lib/studio3d";
 type CircuitProps = { light:Lighting; paint:string; bend: number; position: number; active: boolean; onOpen: () => void };
 
 // Project the board into the foreground strip in the room's native coordinates.
-// The road recedes into the gap between the two front desk legs.
+// The far bend passes behind the oak support, then curls across the floor.
 function onFloor(t: number, bend: number) {
   return { x: 1375 - 640 * t, y: 898 + 54 * (curveHeight(t, bend) - .5) };
 }
 
 const Road = memo(function Road({ bend }: { bend: number }) {
   const points = Array.from({ length: 101 }, (_, i) => onFloor(i / 100, bend));
-  const tangent = (points[100].y - points[99].y) * 10;
-  const d = "M1396 2080 C1550 2120 1690 2490 " +
+  // Carry the last sample's slope into a wide turn so the inner kerb stays rounded.
+  const exitY = points[100].y + 20 * (points[100].y - points[99].y);
+  const d = "M1735 2070 C1665 2170 1780 2530 " +
     points.map(({ x, y }) => x + " " + (y / .35).toFixed(1)).join(" L") +
-    " C671 " + (points[100].y + tangent) / .35 + " 625 2670 547 2890";
+    " C607 " + exitY / .35 + " 484 2580 440 2910";
   return <svg aria-hidden="true" className="room-track" viewBox="0 0 1672 941" preserveAspectRatio="none">
     <defs>
       <linearGradient id="maple" x1="0" x2="1">
@@ -26,10 +27,10 @@ const Road = memo(function Road({ bend }: { bend: number }) {
         <stop offset="1" stopColor="#aa643b"/>
       </linearGradient>
       <linearGradient id="asphalt" x1="0" x2=".85" y1=".8" y2=".15">
-        <stop stopColor="#544d38"/><stop offset=".38" stopColor="#827357"/>
-        <stop offset=".67" stopColor="#605b45"/><stop offset="1" stopColor="#433d2d"/>
+        <stop stopColor="#33424c"/><stop offset=".38" stopColor="#696d6c"/>
+        <stop offset=".67" stopColor="#454c53"/><stop offset="1" stopColor="#323c47"/>
       </linearGradient>
-      <clipPath id="under-desk"><path d="M0 0H1358L1377 860Q1386 876 1428 865L1427 752Q1447 754 1454 748L1454 698H1579L1600 837Q1617 850 1643 840L1614 647H1672V941H0Z"/></clipPath>
+      <clipPath id="under-desk"><path d="M0 0H1360L1409 870Q1424 890 1492 877Q1507 874 1507 853L1622 831Q1630 827 1628 807L1622 625H1672V941H0Z"/></clipPath>
     </defs>
     <g clipPath="url(#under-desk)" fill="none" strokeLinejoin="round">
       <g transform="scale(1 .35)">

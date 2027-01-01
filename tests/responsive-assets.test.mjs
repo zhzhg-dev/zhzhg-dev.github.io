@@ -33,25 +33,25 @@ function webpDimensions(asset) {
   assert.fail("WebP has no valid dimension-bearing image chunk");
 }
 
-test("only About serves a responsive, high-priority daylight hero with one meaningful fallback", () => {
+test("only Home serves the responsive high-priority alpine studio with one meaningful fallback", () => {
   const html = renderAt(App, { page: "home" });
   const pictures = elements(html, "picture");
   assert.equal(pictures.length, 1);
   const source = attributes(pictures[0].markup.match(/<source\b[^>]*>/)?.[0] ?? "");
   assert.equal(source.type, "image/webp");
-  assert.deepEqual(source.srcset.split(",").map(candidate => candidate.trim()), widths.map(width => `/studio/room-day-${width}.webp ${width}w`));
+  assert.deepEqual(source.srcset.split(",").map(candidate => candidate.trim()), widths.map(width => `/studio/alpine-day-${width}.webp ${width}w`));
   assert.ok(source.sizes, "responsive candidates need a layout-aware sizes hint");
   assert.match(source.sizes, /max-width:\s*760px/);
   assert.match(source.sizes, /vw/);
   const image = attributes(pictures[0].markup.match(/<img\b[^>]*>/)?.[0] ?? "");
-  assert.equal(image.src, "/studio/room-day-1672.webp");
+  assert.equal(image.src, "/studio/alpine-day-1672.webp");
   assert.equal(image.width, "1672");
   assert.equal(image.height, "941");
   assert.equal(image.fetchpriority, "high");
   assert.notEqual(image.loading, "lazy");
   assert.match(image.alt, /studio|workspace/i);
   for (const page of ["projects", "experience", "contact"]) {
-    assert.doesNotMatch(renderAt(App, { page }), /grant-(?:daylight|cozy)-studio|studio-scene__art|room-(?:day|blue|gold)-|coupe\.webp/);
+    assert.doesNotMatch(renderAt(App, { page }), /grant-(?:daylight|cozy)-studio|studio-scene__art|alpine-(?:day|blue|gold)-|coupe\.webp/);
   }
 });
 
@@ -59,7 +59,7 @@ test("all three lighting plates align at every responsive width, remain distinct
   for (const width of widths) {
     const plates = [];
     for (const light of ["day", "gold", "blue"]) {
-      const path = `studio/room-${light}-${width}.webp`;
+      const path = `studio/alpine-${light}-${width}.webp`;
       const source = file("public", path);
       assert.deepEqual(webpDimensions(source), [width, Math.round(width * 941 / 1672)]);
       assert.ok(source.length < 250 * 1024, `${path} stays under 250 KiB`);
@@ -75,7 +75,7 @@ test("the room car loads a real geometry renderer, not a moving bitmap", () => {
   assert.match(source, /import\("\.\.\/lib\/studio3d"\)/);
   assert.match(source, /mountFloor\(surface\)/);
   assert.doesNotMatch(source + file("src","components","workshop.css"), /coupe\.webp/);
-  for (const [image,w,h] of [["portrait",740,740],["highland",1050,700]]) {
+  for (const [image,w,h] of [["alpine-portrait",740,740],["highland",1050,700]]) {
     const path = "studio/" + image + ".webp";
     assert.deepEqual(webpDimensions(file("public",path)), [w,h]);
     assert.ok(file("public",path).length < 180*1024);

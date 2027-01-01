@@ -14,7 +14,7 @@ export function StudioStory() {
   return <>
     <section id="studio-about" className="agent-feature" aria-labelledby="agent-heading">
       <div className="agent-lead">
-        <p className="studio-byline"><img src="/studio/portrait.webp" alt="" loading="lazy" width="52" height="52" />Tencent<br/>LIGHTSPEED STUDIOS</p>
+        <p className="studio-byline"><img src="/studio/alpine-portrait.webp" alt="" loading="lazy" width="52" height="52" />Tencent<br/>LIGHTSPEED STUDIOS</p>
         <h2 id="agent-heading">{t("Game AI in practice", "游戏 AI 产品与评测")}</h2>
         <h3><a className="read-case" href={href("/experience/#game-design-agent")}>{t("Game Design Agent", "游戏策划智能体")} <span aria-hidden="true">↗</span></a></h3>
         <p>{t("I helped build an agent that lets designers trace why a mechanic changed, study alternatives in other games and turn a new idea into an illustrated pitch.", "我参与研发的智能体能帮策划追溯历版方案的设计初衷，拆解同类游戏的机制，再把新玩法整理成可供团队评审的图文提案。")}</p>

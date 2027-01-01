@@ -131,7 +131,7 @@ test("only Home preloads the exact responsive hero candidate the browser will us
     const imagePreloads = [...html.matchAll(/<link\b[^>]*>/g)]
       .map(([tag]) => attributes(tag))
       .filter(link => link.rel === "preload" && link.as === "image");
-    const heroPreloads = imagePreloads.filter(link => `${link.imagesrcset ?? ""} ${link.href ?? ""}`.includes("/studio/room-"));
+    const heroPreloads = imagePreloads.filter(link => `${link.imagesrcset ?? ""} ${link.href ?? ""}`.includes("/studio/alpine-"));
     if (path !== "/") {
       assert.equal(heroPreloads.length, 0, `${path} does not fetch the unused home illustration`);
       continue;
@@ -157,8 +157,8 @@ test("production includes every required local image, font and license", async (
     "projects/autonomous-racing.webp", "projects/l2r-training-diversity.png", "projects/course-review.webp", "projects/study-planner.webp", "projects/rumour-simulation.webp",
     "projects/nz-electricity-forecast.png", "projects/folio.png", "projects/explainlab-landscape.jpg",
     "projects/evovox.svg", "projects/peakwindow.svg", "studio/study-notebook-v1.webp",
-    "studio/portrait.webp", "studio/highland.webp", "studio/mailbox.webp",
-    ...["day", "gold", "blue"].flatMap(light => [768, 1200, 1672].map(width => `studio/room-${light}-${width}.webp`)),
+    "studio/alpine-portrait.webp", "studio/highland.webp", "studio/mailbox.webp",
+    ...["day", "gold", "blue"].flatMap(light => [768, 1200, 1672].map(width => `studio/alpine-${light}-${width}.webp`)),
     "fonts/Onest-variable.ttf", "fonts/OFL.txt",
     "fonts/bricolage/BricolageGrotesque-variable.ttf", "fonts/bricolage/OFL.txt",
   ]) await access(new URL(`../dist/${asset}`, import.meta.url));

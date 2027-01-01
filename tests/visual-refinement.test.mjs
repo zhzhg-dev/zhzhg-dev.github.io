@@ -74,9 +74,9 @@ test("The home studio leads with current work and routes to independent studies"
   assert.ok(hero);
   const heroImages = [...hero.markup.matchAll(/<img\b[^>]*>/g)].map(([tag]) => attributes(tag));
   assert.equal(heroImages.length, 1);
-  assert.equal(heroImages[0].src, "/studio/room-day-1672.webp");
+  assert.equal(heroImages[0].src, "/studio/alpine-day-1672.webp");
   const contextualImages = images.filter(image => image.src !== heroImages[0].src);
-  assert.deepEqual(contextualImages.map(i=>i.src), ["/studio/portrait.webp", "/projects/evovox.svg", "/projects/autonomous-racing.webp", "/projects/peakwindow.svg"]);
+  assert.deepEqual(contextualImages.map(i=>i.src), ["/studio/alpine-portrait.webp", "/projects/evovox.svg", "/projects/autonomous-racing.webp", "/projects/peakwindow.svg"]);
   assert.equal(contextualImages[0].loading, "lazy");
   for (const project of projects) {
     if (!["evovox", "peakwindow"].includes(project.slug)) assert.ok(!images.some(image => image.src === project.cover), "the full project-cover gallery belongs on Projects");

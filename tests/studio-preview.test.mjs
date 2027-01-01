@@ -101,7 +101,7 @@ test("the illustrated introduction preserves current personal facts and one mean
   assert.doesNotMatch(text, /Incoming|Open to internship|seeking a role|looking for (?:a|an) (?:role|internship)|scheduled to start/i);
   assert.doesNotMatch(text, /David Heckhoff|Dennis Snellenberg|production-ready|award-winning/i);
   assert.equal((hero.match(/<img\b/g) || []).length, 1);
-  assert.match(hero, /src="\/studio\/room-day-1672\.webp"/);
+  assert.match(hero, /src="\/studio\/alpine-day-1672\.webp"/);
   assert.match(hero, /width="1672"/);
   assert.match(hero, /height="941"/);
   assert.match(hero, /fetchPriority="high"|fetchpriority="high"/);
@@ -115,9 +115,9 @@ test("the illustrated introduction preserves current personal facts and one mean
 test("entering the studio loads only its default lighting without preloading the alternate plates", () => {
   const html = renderPage("home");
   const images = html.match(/<(?:link|source|img)\b[^>]*>/gi).join("\n");
-  assert.match(images, /\/studio\/room-day-1672\.webp/);
-  assert.doesNotMatch(images, /\/studio\/room-(?:blue|gold)-|grant-cozy-studio-v2/);
-  const assets = ["room-day-1672.webp"];
+  assert.match(images, /\/studio\/alpine-day-1672\.webp/);
+  assert.doesNotMatch(images, /\/studio\/alpine-(?:blue|gold)-|grant-cozy-studio-v2/);
+  const assets = ["alpine-day-1672.webp"];
   const bytes = assets.reduce((sum, file) => sum + readFileSync(resolve(repository, "public/studio", file)).length, 0);
   assert.ok(bytes < 190 * 1024, "the largest daylight plate stays under 190 KiB");
 });

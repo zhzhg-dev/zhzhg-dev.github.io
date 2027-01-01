@@ -14,7 +14,7 @@ test("Home features two Tencent workstreams, a portrait and three distinct proje
   const introduction = section(html, "agent-heading");
   assert.equal(introduction.id, "studio-about");
   assert.equal(elements(introduction.markup, "h2").length, 1);
-  assert.match(introduction.markup, /<img\b[^>]*portrait\.webp[^>]*loading="lazy"/);
+  assert.match(introduction.markup, /<img\b[^>]*alpine-portrait\.webp[^>]*loading="lazy"/);
   assert.doesNotMatch(introduction.markup, /study-notebook|<canvas\b|<iframe\b/);
   for (const fact of ["Tencent", "LIGHTSPEED STUDIOS", "Game Design Agent", "Frontier Model Evaluation", "inference costs", "illustrated pitch"]) {
     assert.ok(introduction.text.includes(fact), fact);

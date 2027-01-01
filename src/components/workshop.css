@@ -38,7 +38,7 @@
 .studio-site:has([data-light="blue"]) .site-header .language-switch { background: #ffefdace; border-radius: 24px; padding-inline: .4rem; }
 
 .studio-site .studio-hero {
-  --wall: #fce8d2;
+  --wall: #fbe6d3;
   --studio-ink: #1e3024;
   width: 100%; max-width: none; margin: 0;
   height: clamp(50vw,100svh,66vw);
@@ -48,8 +48,8 @@
   background: var(--wall); color: var(--studio-ink);
   transition: background .7s;
 }
-.studio-hero[data-light="gold"] { --wall: #ffd6aa; }
-.studio-hero[data-light="blue"] { --wall: #ead3cd; }
+.studio-hero[data-light="gold"] { --wall: #f8c495; }
+.studio-hero[data-light="blue"] { --wall: #e8cdd9; }
 .studio-site .studio-scene {
   width: auto; height: auto; position: absolute; inset: -5px -7px;
   margin: 0; transform: none; aspect-ratio: auto;
@@ -124,16 +124,23 @@
   .signoff-art{align-self:center;width:85%;}
 }
 /* Active objects are the objects themselves; tooltips only appear on intent. */
-.studio-site .studio-hotspot--home { top: 22%; left: 85%; width: 14%; height: 19%; }
-.studio-site .studio-hotspot--build { top: 42.5%; left: 75%; width: 15%; height: 15%; }
+.studio-site .studio-hotspot--home { top:14%; left:78%; width:19.5%; height:16%; transform:none; }
+.studio-site .studio-hotspot--build { top:32%; left:64.6%; width:19.2%; height:18%; transform:none; }
 .studio-site .studio-hotspot--think {
-  left: 37.7%; top: 20%; width: 13.7%; height: 20.3%; padding: .4vw;
-  border-radius: 2vw; border: .84vw solid #9b985b;
-  background: linear-gradient(160deg,#fae6ce,#ffefda);
-  box-shadow: 0 .4vw .3vw #79574150,0 1vw 2vw #7d54342a,inset 0 .4vw .6vw #76401730;
-  transform: rotate(.8deg); transition: transform .26s;
+  left:37.4%; top:19.2%; width:8.95%; height:13.6%; padding:.2vw;
+  border-radius:1vw; border:.45vw solid #cf985f;
+  background:linear-gradient(145deg,#fff9e9,#ffefd6);
+  box-shadow:0 .22vw .17vw #5730114f,0 .85vw 1vw #7d543426,inset 0 .26vw .32vw #85552644;
+  transform:rotate(-2deg); transition:transform .26s, filter .65s;
 }
-.board-sketch { width: 100%; filter: drop-shadow(0 3px 1px #60331336); }
+.studio-site .studio-hotspot--think::after {
+  content:""; position:absolute; width:26%; height:6%; border-radius:8px;
+  right:10%; bottom:0; background:linear-gradient(90deg,#315669 22%,#dddacb 22%);
+  box-shadow:0 .1vw .1vw #3e221e44;
+}
+.studio-site [data-light="gold"] .studio-hotspot--think { filter:sepia(.3) brightness(.92); }
+.studio-site [data-light="blue"] .studio-hotspot--think { filter:brightness(.78) hue-rotate(305deg); }
+.board-sketch { width:100%; filter:drop-shadow(0 2px 1px #60331324); }
 .studio-site .studio-hotspot--think:hover { transform: translateY(-3px) rotate(-1deg); }
 .studio-site .studio-hotspot .studio-hotspot__label {
   display: block; position: absolute; inset: auto auto 96% 50%;
@@ -145,9 +152,9 @@
   opacity: 1; transform: translate(-50%, -5px);
 }
 .room-telemetry {
-  position: absolute; width: 13.06%; height: 13.73%; left: 68.67%; top: 35.05%;
-  border-radius: 5%; transform: rotate(3deg) skew(-3deg);
-  background: #263d39ef; animation: boot .25s ease-out;
+  position: absolute; width: 17%; height: 15.2%; left: 65.65%; top: 32.9%;
+  border-radius: 5%; transform: rotate(-1deg) skew(-5deg);
+  background: #193449f5; animation: boot .25s ease-out;
 }
 @keyframes boot { from { opacity: 0; } }
 .room-track { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -245,7 +252,7 @@
     mask-image: linear-gradient(transparent,#000 16%);
   }
   .studio-site .studio-scene__movement { transform: none; }
-  .studio-site .studio-hotspot--think { left: 40.6%; width: 11%; top: 22%; height: 16%; border-width: 1.1vw; }
+  .studio-site .studio-hotspot--think { left: 39.9%; width: 6.85%; top: 17.8%; height: 12.5%; min-width:34px; min-height:32px; border-width:.73vw; border-radius:1.6vw; }
   .studio-site .studio-hotspot--think .studio-hotspot__label { left: 0; }
   .studio-site .studio-hotspot--think:is(:hover,:focus-visible) .studio-hotspot__label { transform: none; }
   .studio-site .studio-note { position: absolute; inset: auto 4% 20%; margin: 0; max-width: 380px; }

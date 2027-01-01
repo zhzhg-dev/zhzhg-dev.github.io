@@ -139,31 +139,23 @@ export function StudioHome() {
       <div className="studio-scene" onPointerMove={moveScene} onPointerLeave={resetScene}>
         <div className="studio-scene__movement" ref={artRef}>
           <picture className="studio-scene__picture">
-            <source type="image/webp" srcSet="/studio/room-day-768.webp 768w, /studio/room-day-1200.webp 1200w, /studio/room-day-1672.webp 1672w" sizes="(max-width: 760px) 162vw, 100vw" />
-            <img className="studio-scene__art" src="/studio/room-day-1672.webp" width="1672" height="941" fetchPriority="high" decoding="async"
-              alt={t("Grant in a green sweater at his studio desk, with a miniature track and an arched window overlooking the harbour.", "Grant 穿着绿毛衣坐在工作室桌前，地上有一段微型赛道，拱窗外是海湾。")} />
+            <source type="image/webp" srcSet="/studio/alpine-day-768.webp 768w, /studio/alpine-day-1200.webp 1200w, /studio/alpine-day-1672.webp 1672w" sizes="(max-width: 760px) 162vw, 100vw" />
+            <img className="studio-scene__art" src="/studio/alpine-day-1672.webp" width="1672" height="941" fetchPriority="high" decoding="async"
+              alt={t("Grant wearing orange headphones at his mountain studio, testing a racing game beside a miniature alpine circuit and a window above the clouds.", "Grant 戴着橙色耳机，在山顶工作室里测试赛车游戏。桌上是微缩盘山赛道，窗外是雪峰与云海。")} />
           </picture>
           {(["gold", "blue"] as const).map(tone => visited[tone] && (
             <img key={tone} className="evening" data-tone={tone} alt="" width="1672" height="941"
-              src={`/studio/room-${tone}-1672.webp`}
-              srcSet={`/studio/room-${tone}-768.webp 768w, /studio/room-${tone}-1200.webp 1200w, /studio/room-${tone}-1672.webp 1672w`}
+              src={`/studio/alpine-${tone}-1672.webp`}
+              srcSet={`/studio/alpine-${tone}-768.webp 768w, /studio/alpine-${tone}-1200.webp 1200w, /studio/alpine-${tone}-1672.webp 1672w`}
               sizes="(max-width: 760px) 162vw, 100vw"
               onLoad={event => { event.currentTarget.dataset.ready = "true"; }} />
           ))}
-          {/* The printed room is unchanged. Hover or open the window to visit the mountain study. */}
-          <svg className="window-pass" viewBox="0 0 1200 675" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <clipPath id="window-panes"><path d="M893 205v-12Q894 96 983 86v120Zm113 1V86q90 8 96 96v24Z"/></clipPath>
-            </defs>
-            <g clipPath="url(#window-panes)">
-              <path fill="#91c8e4" d="M888 83h218v125H888Z"/>
-              <circle cx="1047" cy="130" r="20" fill="#ffe0a8"/>
-              <path fill="#8dadbd" d="m889 174 35-13 41 9 100-17 50 26v38H888Z"/>
-              <path fill="#56748d" d="M880 203l60-32 24-26 13-26 13-3 34 40 38 24 53 15v16H880Z"/>
-              <path fill="#faf3dd" d="m935 176 24-27 17-30 14-3 35 40 22 14-30-8-19-18 7 17-23-29-4 21-7-10-9 21 1-10Z"/>
-              <path fill="#385f68" d="m885 166 20 6 92 31 60-20 48-24v51H884Z"/>
-              <path fill="#fef4d9" opacity=".6" d="M900 156q4-9 14-9 4-9 21-7 12 0 18 12l19 3Zm105 25q31-8 46-7 11-16 31-6l25 11Z"/>
+          <svg className="summit-guides" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true" fill="none">
+            <g className="peak-finder" transform="translate(1404 195)" stroke="white" strokeWidth="3" strokeLinecap="round">
+              <path d="M-62-23v-17q0-6 6-6h18M62-23v-17q0-6-6-6H38M-62 23v17q0 6 6 6h18M62 23v17q0 6-6 6H38"/>
+              <path d="M-8 0H8M0-8V8" strokeWidth="2"/>
             </g>
+            <path className="route-trace" pathLength="1" d="M1199 454C1206 440 1265 433 1266 424S1228 413 1228 407Q1228 403 1255 400"/>
           </svg>
           <Circuit bend={bend} position={track ? progress : .16} active={track} light={light} paint={paint} onOpen={() => setGarage(true)} />
           {track && <Dashboard bend={bend} progress={progress} />}
@@ -187,9 +179,9 @@ export function StudioHome() {
                 setSelected(current => current === item.id ? null : item.id);
               }}>
               {item.id === "think" && <svg className="board-sketch" viewBox="0 0 180 108" aria-hidden="true">
-                <path d="M16 85Q49 -14 87 49T163 26" stroke="#878c4d" strokeWidth="3" fill="none"/>
-                <circle cx="16" cy="85" r="8" fill="#919853"/><circle cx="62" cy="21" r="8" fill="#ef7921"/>
-                <circle cx="122" cy="80" r="8" fill="#f9b633"/><circle cx="163" cy="26" r="8" fill="#989c50"/>
+                <path d="M23 85C38 70 28 36 60 26S97 96 126 75Q149 58 154 23" stroke="#385369" strokeWidth="5" strokeLinecap="round" fill="none"/>
+                <circle cx="23" cy="85" r="8" fill="#618571"/><circle cx="60" cy="26" r="8" fill="#eb762c"/>
+                <circle cx="126" cy="75" r="8" fill="#e6ab3b"/><circle cx="154" cy="23" r="8" fill="#618571"/>
               </svg>}
               <span className="studio-hotspot__label">{item.id === "think" ? t("Try the whiteboard", "试试白板实验") : item.label}</span>
             </button>)}
